@@ -1,1 +1,4 @@
-
+M001|Cherylll|0123456789|cheryl@gmail.com|Student|Active
+M002|Alice Tan|0127744389|alice@gmail.com|Student|Active
+M003|John Lim|01123456789|john@gmail.com|Staff|Active
+M004|Hahaha|0134567890|haha@gmail.com|Public|Active
