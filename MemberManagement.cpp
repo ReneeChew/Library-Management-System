@@ -28,6 +28,20 @@ struct Member
 
 vector<Member> members;
 
+void pauseScreen(){
+    cout << "\nPress Enter to continue...";
+    cin.ignore();
+    cin.get();
+}
+
+void clearScreen(){
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
 // file handling functions
 void saveMembers(){
     ofstream file("members.txt");
@@ -72,11 +86,25 @@ void loadMembers(){
 
         members.push_back(member);
     }
+
     file.close();
 }
 
-bool validEmail(const string& email)
-{
+bool validName(const string& name){
+    if (name.empty()){
+        return false;
+    }
+
+    for (char c : name){
+        if (!isalpha(c) && c != ' '){
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool validEmail(const string& email){
     int atCount = 0;
     int dotCount = 0;
     int atPosition = -1;
@@ -223,14 +251,11 @@ void addMember()
         cout << "Enter Member Name: ";
         getline(cin, newMember.memberName);
 
-        if (newMember.memberName.empty())
-        {
-            cout << "Member name cannot be empty.\n";
-        }
-        else
-        {
+        if (validName(newMember.memberName)){
             break;
         }
+
+        cout << "Invalid name. Name can only contain letters and spaces.\n";
     }
 
     // Phone Number
@@ -239,8 +264,7 @@ void addMember()
         cout << "Enter Phone Number: ";
         getline(cin, newMember.phoneNum);
 
-        if (validPhone(newMember.phoneNum))
-        {
+        if (validPhone(newMember.phoneNum)){
             break;
         }
 
@@ -253,8 +277,7 @@ void addMember()
         cout << "Enter Email: ";
         getline(cin, newMember.email);
 
-        if (validEmail(newMember.email))
-        {
+        if (validEmail(newMember.email)){
             break;
         }
 
@@ -337,6 +360,7 @@ void displayMembers()
             << setw(15) << member.phoneNum << setw(30) << member.email
             << setw(15) << member.membershipType << setw(12) << member.membershipStatus << endl;
     }
+
     cout << "-------------------------------------------------------------------------------------------------\n";
     cout << "Total Members: " << members.size() << endl;
 }
@@ -390,8 +414,7 @@ void updateMember()
 
     for (Member& member : members)
     {
-        if (member.memberID == searchID)
-        {
+        if (member.memberID == searchID){
             int choice;
 
             while (true)
@@ -422,14 +445,14 @@ void updateMember()
                     cout << "Enter New Name: ";
                     getline(cin, member.memberName);
 
-                    if (!member.memberName.empty())
+                    if (validName(member.memberName))
                     {
                         saveMembers();
                         cout << "Name updated successfully!\n";
                     }
                     else
                     {
-                        cout << "Name cannot be empty.\n";
+                        cout << "Invalid name. Name can only contain letters and spaces.\n";
                     }
                 }
 
@@ -525,7 +548,7 @@ void updateMember()
                     else if (statusChoice == 3){
                         member.membershipStatus = "Suspended";
                     }
-                    else {
+                    else{
                         cout << "Invalid choice. Please enter 1-3.\n";
                         continue;
                     }
@@ -535,7 +558,8 @@ void updateMember()
                 }
 
                 // Back
-                else if (choice == 6){
+                else if (choice == 6)
+                {
                     return;
                 }
             }
@@ -545,49 +569,64 @@ void updateMember()
 }
 
 // delete member function
-void deleteMember()
-{
-    cout << "\n=============================================\n";
-    cout << "              DELETE MEMBER\n";
-    cout << "=============================================\n";
-
-    string searchID;
-
-    cout << "Enter Member ID: ";
-    cin >> searchID;
-    searchID = toUpperCase(searchID);
-
-    for (int i = 0; i < members.size(); i++)
+void deleteMember(){
+    while (true)
     {
-        if (members[i].memberID == searchID)
+        cout << "\n=============================================\n";
+        cout << "              DELETE MEMBER\n";
+        cout << "=============================================\n";
+
+        string searchID;
+
+        cout << "Enter Member ID (or 0 to cancel): ";
+        cin >> searchID;
+        searchID = toUpperCase(searchID);
+
+        if (searchID == "0")
         {
-            cout << "\nMember found!\n";
-            cout << "---------------------------------------------\n";
-            cout << "Member ID       : " << members[i].memberID << endl;
-            cout << "Member Name     : " << members[i].memberName << endl;
-            cout << "Membership Type : " << members[i].membershipType << endl;
-            cout << "Status          : " << members[i].membershipStatus << endl;
-            cout << "---------------------------------------------\n";
-
-            char confirmation;
-
-            cout << "Delete this member? (Y/N): ";
-            cin >> confirmation;
-
-            if (confirmation == 'Y' || confirmation == 'y')
-            {
-                members.erase(members.begin() + i);
-                saveMembers();
-
-                cout << "\nMember deleted successfully!\n";
-            }
-            else{
-                cout << "\nDelete cancelled.\n";
-            }
+            cout << "\nDelete cancelled.\n";
             return;
         }
+
+        bool found = false;
+
+        for (int i = 0; i < members.size(); i++)
+        {
+            if (members[i].memberID == searchID)
+            {
+                found = true;
+
+                cout << "\nMember found!\n";
+                cout << "---------------------------------------------\n";
+                cout << "Member ID       : " << members[i].memberID << endl;
+                cout << "Member Name     : " << members[i].memberName << endl;
+                cout << "Membership Type : " << members[i].membershipType << endl;
+                cout << "Status          : " << members[i].membershipStatus << endl;
+                cout << "---------------------------------------------\n";
+
+                char confirmation;
+
+                cout << "Delete this member? (Y/N): ";
+                cin >> confirmation;
+
+                if (confirmation == 'Y' || confirmation == 'y'){
+                    members.erase(members.begin() + i);
+                    saveMembers();
+                    cout << "\nMember deleted successfully!\n";
+                }
+                else{
+                    cout << "\nDelete cancelled.\n";
+                }
+                return;
+            }
+        }
+
+        // If ID was not found
+        if (!found){
+            cout << "\nMember with ID " << searchID << " not found.\n";
+            cout << "Please enter a valid Member ID.\n";
+        }
     }
-    cout << "\nMember with ID " << searchID << " not found.\n";
 }
 
 // member management menu 
@@ -596,6 +635,8 @@ void memberManagement()
     int choice;
     while (true)
     {
+        clearScreen();
+
         cout << "\n=============================================\n";
         cout << "           MEMBER MANAGEMENT\n";
         cout << "=============================================\n";
@@ -613,22 +654,27 @@ void memberManagement()
         switch (choice){
         case 1:
             addMember();
+            pauseScreen();
             break;
 
         case 2:
             displayMembers();
+            pauseScreen();
             break;
 
         case 3:
             searchMember();
+            pauseScreen();
             break;
 
         case 4:
             updateMember();
+            pauseScreen();
             break;
 
         case 5:
             deleteMember();
+            pauseScreen();
             break;
 
         case 6:
@@ -636,6 +682,7 @@ void memberManagement()
 
         default:
             cout << "\nInvalid choice. Please enter 1-6.\n";
+            pauseScreen();
         }
     }
 }
@@ -643,6 +690,7 @@ void memberManagement()
 // member profile functions
 void viewProfile(const string& memberID)
 {
+	clearScreen();
     cout << "\n=============================================\n";
     cout << "                MY PROFILE\n";
     cout << "=============================================\n";
@@ -692,14 +740,14 @@ void editProfile(const string& memberID)
                     cout << "Enter New Name: ";
                     getline(cin, member.memberName);
 
-                    if (!member.memberName.empty())
+                    if (validName(member.memberName))
                     {
                         saveMembers();
                         cout << "Name updated successfully!\n";
                     }
                     else
                     {
-                        cout << "Name cannot be empty.\n";
+                        cout << "Invalid name. Name can only contain letters and spaces.\n";
                     }
                 }
 
@@ -798,6 +846,8 @@ bool login(string& loggedInRole,string& loggedInMemberID)
             cout << "\nLogin successful!\n";
             cout << "Welcome " << username << "!\n";
 
+            pauseScreen();
+
             return true;
         }
     }
@@ -815,6 +865,8 @@ void adminMenu()
     int choice;
     while (true)
     {
+        clearScreen();
+
         cout << "\n=============================================\n";
         cout << "                 ADMIN MENU\n";
         cout << "=============================================\n";
@@ -822,7 +874,7 @@ void adminMenu()
         cout << "2. Book Management\n";
         cout << "3. Borrowing & Returning Management\n";
         cout << "4. Reporting & Fine Management\n";
-        cout << "5. Logout\n";
+        cout << "0. Logout\n";
         cout << "=============================================\n";
 
         cout << "Enter choice: ";
@@ -835,22 +887,26 @@ void adminMenu()
 
         case 2:
             cout << "\nBook Management coming soon...\n";
+            pauseScreen();
             break;
 
         case 3:
             cout << "\nBorrowing & Returning Management coming soon...\n";
+            pauseScreen();
             break;
 
         case 4:
             cout << "\nReporting & Fine Management coming soon...\n";
+            pauseScreen();
             break;
 
-        case 5:
+        case 0:
             cout << "\nLogging out...\n";
             return;
 
         default:
             cout << "\nInvalid choice. Please enter 1-5.\n";
+            pauseScreen();
         }
     }
 }
@@ -861,6 +917,8 @@ void memberMenu(const string& memberID){
 
     while (true)
     {
+        clearScreen();
+
         cout << "\n=============================================\n";
         cout << "                MEMBER MENU\n";
         cout << "=============================================\n";
@@ -868,7 +926,7 @@ void memberMenu(const string& memberID){
         cout << "2. Book Management\n";
         cout << "3. Borrowing & Returning\n";
         cout << "4. Reporting & Fine Management\n";
-        cout << "5. Logout\n";
+        cout << "0. Logout\n";
         cout << "=============================================\n";
 
         cout << "Enter choice: ";
@@ -891,40 +949,45 @@ void memberMenu(const string& memberID){
 
             if (profileChoice == 1){
                 viewProfile(memberID);
+                pauseScreen();
             }
             else if (profileChoice == 2){
                 editProfile(memberID);
             }
             else if (profileChoice != 3){
                 cout << "\nInvalid choice.\n";
+                pauseScreen();
             }
             break;
 
         case 2:
             cout << "\nBook Management coming soon...\n";
+            pauseScreen();
             break;
 
         case 3:
             cout << "\nBorrowing & Returning coming soon...\n";
+            pauseScreen();
             break;
 
         case 4:
             cout << "\nReporting & Fine Management coming soon...\n";
+            pauseScreen();
             break;
 
-        case 5:
+        case 0:
             cout << "\nLogging out...\n";
             return;
 
         default:
             cout << "\nInvalid choice. Please enter 1-5.\n";
+            pauseScreen();
         }
     }
 }
 
 // main function
-int main()
-{
+int main(){
     loadMembers();
 
     string loggedInRole;
@@ -933,6 +996,8 @@ int main()
     while (!login(loggedInRole, loggedInMemberID)) {
 		// Loop until successful login
     }
+
+    clearScreen();
 
     if (loggedInRole == "Admin"){
         adminMenu();
@@ -945,6 +1010,5 @@ int main()
     }
 
     cout << "\nThank you for using the Smart Library Management System.\n";
-
     return 0;
 }
