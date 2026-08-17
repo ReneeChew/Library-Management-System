@@ -184,7 +184,7 @@ int getIntInput(){
 
         cin.clear();
         cin.ignore(1000, '\n');
-        cout << "Invalid input!\n Please enter a number: ";
+        cout << "Invalid input!\nPlease enter a number: ";
     }
 }
 
