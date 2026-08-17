@@ -732,16 +732,19 @@ void editProfile(const string& memberID)
                 cout << "4. Back\n";
                 cout << "Enter choice: ";
 
-                cin >> choice;
+                choice = getIntInput();
 
                 if (choice == 1){
                     cin.ignore();
 
-                    cout << "Enter New Name: ";
-                    getline(cin, member.memberName);
+                    string newName;
 
-                    if (validName(member.memberName))
+                    cout << "Enter New Name: ";
+                    getline(cin, newName);
+
+                    if (validName(newName))
                     {
+                        member.memberName = newName;
                         saveMembers();
                         cout << "Name updated successfully!\n";
                     }
@@ -751,14 +754,17 @@ void editProfile(const string& memberID)
                     }
                 }
 
-                else if (choice == 2){
+                else if (choice == 2) {
                     cin.ignore();
 
-                    cout << "Enter New Phone Number: ";
-                    getline(cin, member.phoneNum);
+                    string newPhone;
 
-                    if (validPhone(member.phoneNum))
+                    cout << "Enter New Phone Number: ";
+                    getline(cin, newPhone);
+
+                    if (validPhone(newPhone))
                     {
+                        member.phoneNum = newPhone;
                         saveMembers();
                         cout << "Phone number updated successfully!\n";
                     }
@@ -774,9 +780,14 @@ void editProfile(const string& memberID)
                     cout << "Enter New Email: ";
                     getline(cin, member.email);
 
-                    saveMembers();
-
-                    cout << "Email updated successfully!\n";
+                    if (validEmail(member.email)) {
+                        saveMembers();
+                        cout << "Email updated successfully!\n";
+                    }
+                    else
+                    {
+                        cout << "Invalid email format.\n";
+                    }
                 }
 
                 else if (choice == 4){
@@ -987,8 +998,7 @@ void memberMenu(const string& memberID){
 }
 
 // main function
-int main()
-{
+int main(){
     loadMembers();
 
     string loggedInRole;
