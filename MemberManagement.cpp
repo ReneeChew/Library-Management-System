@@ -987,7 +987,8 @@ void memberMenu(const string& memberID){
 }
 
 // main function
-int main(){
+int main()
+{
     loadMembers();
 
     string loggedInRole;
