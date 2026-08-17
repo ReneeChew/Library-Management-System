@@ -35,7 +35,6 @@ void displayAllBook(const vector<Book>& books);
 // File Operations
 void loadBooksFromFile(vector<Book>& books);
 void saveBooksToFile(const vector<Book>& books);
-int safeStoiFromFile(const string& str, int defaultValue = 0);
 
 // Helper Functions
 string generateBookID(const vector<Book>& books);
@@ -43,6 +42,7 @@ bool isValidBookID(const string& id);
 bool isValidPositiveNumber(const string& str);
 int findBookIndex(const vector<Book>& books, const string& bookID);
 int safeStoi(const string& str);
+int safeStoiFromFile(const string& str, int defaultValue = 0);
 bool isWhitespaceOnly(const string& str);
 void clearScreen();
 
@@ -100,6 +100,31 @@ void displayMenu() {
     cout << "5. Display All Books" << endl;
     cout << "0. Back to Main Menu" << endl;
     cout << "=================================" << endl;
+}
+
+int safeStoiFromFile(const string& str, int defaultValue) {
+    if (str.empty()) {
+        return defaultValue;
+    }
+
+    // Check if all characters are digits
+    for (char c : str) {
+        if (!isdigit(c)) {
+            return defaultValue;
+        }
+    }
+
+    try {
+        size_t pos;
+        int result = stoi(str, &pos);
+        if (pos != str.length()) {
+            return defaultValue;
+        }
+        return result;
+    }
+    catch (...) {
+        return defaultValue;
+    }
 }
 
 void addBook(vector<Book>& books) {
@@ -626,7 +651,7 @@ void updateBook(vector<Book>& books) {
                 getline(cin, updatedBook.bookTitle);
 
                 if (updatedBook.bookTitle == "0") {
-                    
+
                     clearScreen();
                     cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
@@ -758,7 +783,7 @@ void updateBook(vector<Book>& books) {
                     cout << string(30, '-') << endl;
 
                     updatedBook.isbn = book.isbn;
-                    validInput = true; 
+                    validInput = true;
                     break;
                 }
 
@@ -891,7 +916,7 @@ void updateBook(vector<Book>& books) {
                             cout << "Enter Category: ";
                             getline(cin, newCategory);
 
-                            if (newCategory.empty()|| isWhitespaceOnly(newCategory)) {
+                            if (newCategory.empty() || isWhitespaceOnly(newCategory)) {
                                 cout << "Category cannot be empty!" << endl;
                             }
                             else {
@@ -945,7 +970,7 @@ void updateBook(vector<Book>& books) {
                         cout << "Please enter a valid number!" << endl;
                         continue;
                     }
-                    else if(qty == book.quantity) {
+                    else if (qty == book.quantity) {
                         cout << "No change detected! Quantity is the same as original" << endl;
                     }
                     else {
@@ -1451,6 +1476,7 @@ void loadBooksFromFile(vector<Book>& books) {
     }
 
     file.close();
+    cout << "Loaded " << bookCount << " book(s) from file." << endl;
 }
 
 void saveBooksToFile(const vector<Book>& books) {
@@ -1474,32 +1500,6 @@ void saveBooksToFile(const vector<Book>& books) {
     }
 
     file.close();
-}
-
-
-int safeStoiFromFile(const string& str, int defaultValue = 0) {
-    if (str.empty()) {
-        return defaultValue;
-    }
-
-    // Check if all characters are digits
-    for (char c : str) {
-        if (!isdigit(c)) {
-            return defaultValue;
-        }
-    }
-
-    try {
-        size_t pos;
-        int result = stoi(str, &pos);
-        if (pos != str.length()) {
-            return defaultValue;
-        }
-        return result;
-    }
-    catch (...) {
-        return defaultValue;
-    }
 }
 
 int getValidatedChoice(int minVal, int maxVal) {
