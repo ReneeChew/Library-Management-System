@@ -35,13 +35,15 @@ void displayAllBook(const vector<Book>& books);
 // File Operations
 void loadBooksFromFile(vector<Book>& books);
 void saveBooksToFile(const vector<Book>& books);
+int safeStoiFromFile(const string& str, int defaultValue = 0);
 
 // Helper Functions
 string generateBookID(const vector<Book>& books);
-bool isBookIDExists(const vector<Book>& books, const string& bookID);
+bool isValidBookID(const string& id);
 bool isValidPositiveNumber(const string& str);
 int findBookIndex(const vector<Book>& books, const string& bookID);
-void sortBooksByID(vector<Book>& books);
+int safeStoi(const string& str);
+bool isWhitespaceOnly(const string& str);
 void clearScreen();
 
 int main() {
@@ -104,9 +106,9 @@ void addBook(vector<Book>& books) {
     Book newBook;
     string input;
     bool validInput = false;
-    char confirm;
+    string confirm;
 
-	clearScreen();
+    clearScreen();
     cout << "=================================" << endl;
     cout << "           Add Book" << endl;
     cout << "=================================" << endl;
@@ -121,17 +123,29 @@ void addBook(vector<Book>& books) {
             return;
         }
 
-        if (newBook.bookTitle.empty()) {
+        if (newBook.bookTitle.empty() || isWhitespaceOnly(newBook.bookTitle)) {
             cout << "Title cannot be empty!" << endl;
         }
         else {
+
             bool duplicateFound = false;
+            string newTitleLower = newBook.bookTitle;
+            for (char& c : newTitleLower) {
+                c = tolower(c);
+            }
+
             for (int i = 0; i < books.size(); i++) {
-                if (books[i].bookTitle == newBook.bookTitle) {
+                string existingTitleLower = books[i].bookTitle;
+                for (char& c : existingTitleLower) {
+                    c = tolower(c);
+                }
+
+                if (existingTitleLower == newTitleLower) {
                     duplicateFound = true;
                     break;
                 }
             }
+
             if (duplicateFound) {
                 cout << "Title already exists in another book!" << endl;
             }
@@ -151,11 +165,24 @@ void addBook(vector<Book>& books) {
             return;
         }
 
-        if (newBook.author.empty()) {
+        if (newBook.author.empty() || isWhitespaceOnly(newBook.author)) {
             cout << "Author cannot be empty!" << endl;
         }
         else {
-            validInput = true;
+            bool validCharacters = true;
+            for (char c : newBook.author) {
+                if (!isalpha(c) && c != ' ' && c != '.' && c != '\'' && c != '-') {
+                    validCharacters = false;
+                    break;
+                }
+            }
+
+            if (!validCharacters) {
+                cout << "Author name can only contain letters, spaces, ., ' and - !" << endl;
+            }
+            else {
+                validInput = true;
+            }
         }
     } while (!validInput);
 
@@ -169,10 +196,16 @@ void addBook(vector<Book>& books) {
             return;
         }
 
-        if (newBook.isbn.empty()) {
+        if (newBook.isbn.empty() || isWhitespaceOnly(newBook.isbn)) {
             cout << "ISBN cannot be empty!" << endl;
         }
         else {
+            if (newBook.isbn[0] == '-') {
+                cout << "ISBN cannot be negative!" << endl;
+                continue;
+            }
+
+            // Remove dashes and spaces
             string cleanISBN = "";
             for (char c : newBook.isbn) {
                 if (c != '-' && c != ' ') {
@@ -233,7 +266,11 @@ void addBook(vector<Book>& books) {
             cout << "Please enter a valid number!" << endl;
         }
         else {
-            int choice = stoi(categoryChoice);
+            int choice = safeStoi(categoryChoice);
+            if (choice == -1) {
+                cout << "Please enter a valid number!" << endl;
+                continue;
+            }
 
             switch (choice) {
             case 1:
@@ -281,7 +318,7 @@ void addBook(vector<Book>& books) {
                     cout << "Enter Category: ";
                     getline(cin, newBook.category);
 
-                    if (newBook.category.empty()) {
+                    if (newBook.category.empty() || isWhitespaceOnly(newBook.category)) {
                         cout << "Category cannot be empty" << endl;
                     }
                     else {
@@ -290,7 +327,7 @@ void addBook(vector<Book>& books) {
                 } while (!validInput);
                 break;
             default:
-                cout << "Invalid choice! Please enter 1-11" << endl;
+                cout << "Invalid choice! Please enter a number between 1 and 11" << endl;
             }
         }
     } while (!validInput);
@@ -309,7 +346,11 @@ void addBook(vector<Book>& books) {
             cout << "Please enter a valid positive number!" << endl;
         }
         else {
-            int qty = stoi(input);
+            int qty = safeStoi(input);
+            if (qty == -1) {
+                cout << "Please enter a valid number!" << endl;
+                continue;
+            }
             if (qty <= 0) {
                 cout << "Quantity must be greater than 0!" << endl;
             }
@@ -336,11 +377,9 @@ void addBook(vector<Book>& books) {
 
     do {
         cout << "\nDo you want to save this book? (y/n): ";
-        cin >> confirm;
-        cin.clear();
-        cin.ignore(1000, '\n');
+        getline(cin, confirm);
 
-        if (confirm == 'y' || confirm == 'Y') {
+        if (confirm == "y" || confirm == "Y") {
             books.push_back(newBook);
             cout << "\n=================================" << endl;
             cout << "     BOOK ADDED SUCCESSFULLY!" << endl;
@@ -348,10 +387,9 @@ void addBook(vector<Book>& books) {
             cout << "Please press \"Enter\" key back to Book Menu";
 
             cin.get();
-            clearScreen();
             break;
         }
-        else if (confirm == 'n' || confirm == 'N') {
+        else if (confirm == "n" || confirm == "N") {
             cout << "\nBook addition cancelled." << endl;
             cout << "Please press \"Enter\" key back to Book Menu";
 
@@ -378,8 +416,10 @@ string generateBookID(const vector<Book>& books) {
         if (id.length() >= 2 && id[0] == 'B') {
             string numPart = id.substr(1);
             if (isValidPositiveNumber(numPart)) {
-                int num = stoi(numPart);
-                existingNumbers.push_back(num);
+                int num = safeStoi(numPart);
+                if (num != -1) {
+                    existingNumbers.push_back(num);
+                }
             }
         }
     }
@@ -401,13 +441,22 @@ string generateBookID(const vector<Book>& books) {
     return ss.str();
 }
 
-bool isBookIDExists(const vector<Book>& books, const string& bookID) {
-    for (const Book& book : books) {
-        if (book.bookID == bookID) {
-            return true;
+bool isValidBookID(const string& id) {
+    if (id.length() != 4) {
+        return false;
+    }
+
+    if (toupper(id[0]) != 'B') {
+        return false;
+    }
+
+    for (int i = 1; i < 4; i++) {
+        if (!isdigit(id[i])) {
+            return false;
         }
     }
-    return false;
+
+    return true;
 }
 
 bool isValidPositiveNumber(const string& str) {
@@ -427,18 +476,38 @@ int findBookIndex(const vector<Book>& books, const string& bookID) {
     return -1;
 }
 
+int safeStoi(const string& str) {
+    try {
+        size_t pos;
+        int result = stoi(str, &pos);
+        if (pos != str.length()) {
+            return -1;
+        }
+        return result;
+    }
+    catch (...) {
+        return -1;
+    }
+}
+
+bool isWhitespaceOnly(const string& str) {
+    for (char c : str) {
+        if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+            return false;
+        }
+    }
+    return true;
+}
+
 void updateBook(vector<Book>& books) {
     string bookID;
     int choice;
     bool bookFound = false;
-    char confirm;
+    string confirm;
 
     clearScreen();
-    cout << "=================================" << endl;
-    cout << "          Update Book" << endl;
-    cout << "=================================" << endl;
     if (books.empty()) {
-        cout << "No books in the system to update!" << endl;
+        cout << "\n--- No books in the system to update. ---" << endl;
         cout << "\nPlease press \"Enter\" key back to Book Menu";
         cin.get();
         return;
@@ -446,20 +515,24 @@ void updateBook(vector<Book>& books) {
 
     sort(
         books.begin(), books.end(), [](const Book& a, const Book& b) {
-        return a.bookID < b.bookID;
+            return a.bookID < b.bookID;
         }
     );
 
-    cout << "All available books:" << endl;
+    cout << "=================================" << endl;
+    cout << "          Update Book" << endl;
+    cout << "=================================" << endl;
+
     cout << left
+        << string(114, '-') << endl
         << setw(6) << "BookID" << " | "
         << setw(30) << "Title" << " | "
         << setw(25) << "Author" << " | "
         << setw(8) << "ISBN" << " | "
-        << setw(11) << "Category" << " | "
+        << setw(15) << "Category" << " | "
         << setw(3) << "Qty" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(110, '-') << endl;
+    cout << string(114, '-') << endl;
 
     for (int i = 0; i < books.size(); i++) {
         cout << left;
@@ -467,12 +540,12 @@ void updateBook(vector<Book>& books) {
         cout << setw(30) << books[i].bookTitle << " | ";
         cout << setw(25) << books[i].author << " | ";
         cout << setw(8) << books[i].isbn << " | ";
-        cout << setw(11) << books[i].category << " | ";
+        cout << setw(15) << books[i].category << " | ";
         cout << right;
         cout << setw(3) << books[i].quantity << " | ";
         cout << setw(5) << books[i].availableCopies << endl;
     }
-    cout << string(110, '-') << endl;
+    cout << string(114, '-') << endl;
 
     do {
         cout << "Enter Book ID to update (0 to return): ";
@@ -492,8 +565,8 @@ void updateBook(vector<Book>& books) {
                 upperBookID[i] = toupper(upperBookID[i]);
             }
 
-            if (upperBookID.length() < 2 || upperBookID[0] != 'B') {
-                cout << "Please enter a valid Book ID (e.g. B001)" << endl;
+            if (!isValidBookID(upperBookID)) {
+                cout << "Please enter a valid Book ID (format: B001, B002, etc.)" << endl;
             }
             else {
                 int index = findBookIndex(books, upperBookID);
@@ -519,15 +592,15 @@ void updateBook(vector<Book>& books) {
     Book& book = books[index];
 
     clearScreen();
-    cout << "Current Book Information:" << endl;
+    cout << "Original Book Information:" << endl;
     cout << string(30, '-') << endl;
-    cout << "Book ID:     " << book.bookID << endl;
-    cout << "Title:       " << book.bookTitle << endl;
-    cout << "Author:      " << book.author << endl;
-    cout << "ISBN:        " << book.isbn << endl;
-    cout << "Category:    " << book.category << endl;
-    cout << "Quantity:    " << book.quantity << endl;
-    cout << "Available:   " << book.availableCopies << endl;
+    cout << "Book ID   : " << book.bookID << endl;
+    cout << "Title     : " << book.bookTitle << endl;
+    cout << "Author    : " << book.author << endl;
+    cout << "ISBN      : " << book.isbn << endl;
+    cout << "Category  : " << book.category << endl;
+    cout << "Quantity  : " << book.quantity << endl;
+    cout << "Available : " << book.availableCopies << endl;
     cout << string(30, '-') << endl;
 
     Book updatedBook = book;
@@ -553,34 +626,57 @@ void updateBook(vector<Book>& books) {
                 getline(cin, updatedBook.bookTitle);
 
                 if (updatedBook.bookTitle == "0") {
+                    
                     clearScreen();
-                    cout << "Current Book Information:" << endl;
+                    cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
-                    cout << "Book ID:     " << book.bookID << endl;
-                    cout << "Title:       " << book.bookTitle << endl;
-                    cout << "Author:      " << book.author << endl;
-                    cout << "ISBN:        " << book.isbn << endl;
-                    cout << "Category:    " << book.category << endl;
-                    cout << "Quantity:    " << book.quantity << endl;
-                    cout << "Available:   " << book.availableCopies << endl;
+                    cout << "Book ID   : " << book.bookID << endl;
+                    cout << "Title     : " << book.bookTitle << endl;
+                    cout << "Author    : " << book.author << endl;
+                    cout << "ISBN      : " << book.isbn << endl;
+                    cout << "Category  : " << book.category << endl;
+                    cout << "Quantity  : " << book.quantity << endl;
+                    cout << "Available : " << book.availableCopies << endl;
                     cout << string(30, '-') << endl;
+
+                    updatedBook = book;
+                    validInput = true;  //  exit the loop
                     break;
                 }
-                if (updatedBook.bookTitle.empty()) {
+                if (updatedBook.bookTitle.empty() || isWhitespaceOnly(updatedBook.bookTitle)) {
                     cout << "Title cannot be empty!" << endl;
                 }
                 else {
-                    if (updatedBook.bookTitle == book.bookTitle) {
+                    string newTitleLower = updatedBook.bookTitle;
+                    for (char& c : newTitleLower) {
+                        c = tolower(c);
+                    }
+
+                    string originalTitleLower = book.bookTitle;
+                    for (char& c : originalTitleLower) {
+                        c = tolower(c);
+                    }
+
+                    if (newTitleLower == originalTitleLower) {
                         cout << "No change detected! Title is the same as original" << endl;
                     }
                     else {
                         bool duplicateFound = false;
+
                         for (int i = 0; i < books.size(); i++) {
-                            if (i != index && books[i].bookTitle == updatedBook.bookTitle) {
-                                duplicateFound = true;
-                                break;
+                            if (i != index) {
+                                string existingTitleLower = books[i].bookTitle;
+                                for (char& c : existingTitleLower) {
+                                    c = tolower(c);
+                                }
+
+                                if (existingTitleLower == newTitleLower) {
+                                    duplicateFound = true;
+                                    break;
+                                }
                             }
                         }
+
                         if (duplicateFound) {
                             cout << "Title already exists in another book!" << endl;
                         }
@@ -601,23 +697,37 @@ void updateBook(vector<Book>& books) {
 
                 if (updatedBook.author == "0") {
                     clearScreen();
-                    cout << "Current Book Information:" << endl;
+                    cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
-                    cout << "Book ID:     " << book.bookID << endl;
-                    cout << "Title:       " << book.bookTitle << endl;
-                    cout << "Author:      " << book.author << endl;
-                    cout << "ISBN:        " << book.isbn << endl;
-                    cout << "Category:    " << book.category << endl;
-                    cout << "Quantity:    " << book.quantity << endl;
-                    cout << "Available:   " << book.availableCopies << endl;
+                    cout << "Book ID   : " << book.bookID << endl;
+                    cout << "Title     : " << book.bookTitle << endl;
+                    cout << "Author    : " << book.author << endl;
+                    cout << "ISBN      : " << book.isbn << endl;
+                    cout << "Category  : " << book.category << endl;
+                    cout << "Quantity  : " << book.quantity << endl;
+                    cout << "Available : " << book.availableCopies << endl;
                     cout << string(30, '-') << endl;
+
+                    updatedBook.author = book.author;
+                    validInput = true;
                     break;
                 }
-                if (updatedBook.author.empty()) {
+                if (updatedBook.author.empty() || isWhitespaceOnly(updatedBook.author)) {
                     cout << "Author cannot be empty!" << endl;
                 }
                 else {
-                    if (updatedBook.author == book.author) {
+                    bool validCharacters = true;
+                    for (char c : updatedBook.author) {
+                        if (!isalpha(c) && c != ' ' && c != '.' && c != '\'' && c != '-') {
+                            validCharacters = false;
+                            break;
+                        }
+                    }
+
+                    if (!validCharacters) {
+                        cout << "Author name can only contain letters, spaces, ., ' and - !" << endl;
+                    }
+                    else if (updatedBook.author == book.author) {
                         cout << "No change detected! Author is the same as original" << endl;
                     }
                     else {
@@ -638,14 +748,17 @@ void updateBook(vector<Book>& books) {
                     clearScreen();
                     cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
-                    cout << "Book ID:     " << book.bookID << endl;
-                    cout << "Title:       " << book.bookTitle << endl;
-                    cout << "Author:      " << book.author << endl;
-                    cout << "ISBN:        " << book.isbn << endl;
-                    cout << "Category:    " << book.category << endl;
-                    cout << "Quantity:    " << book.quantity << endl;
-                    cout << "Available:   " << book.availableCopies << endl;
+                    cout << "Book ID   : " << book.bookID << endl;
+                    cout << "Title     : " << book.bookTitle << endl;
+                    cout << "Author    : " << book.author << endl;
+                    cout << "ISBN      : " << book.isbn << endl;
+                    cout << "Category  : " << book.category << endl;
+                    cout << "Quantity  : " << book.quantity << endl;
+                    cout << "Available : " << book.availableCopies << endl;
                     cout << string(30, '-') << endl;
+
+                    updatedBook.isbn = book.isbn;
+                    validInput = true; 
                     break;
                 }
 
@@ -653,6 +766,11 @@ void updateBook(vector<Book>& books) {
                     cout << "ISBN cannot be empty!" << endl;
                 }
                 else {
+                    if (updatedBook.isbn[0] == '-') {
+                        cout << "ISBN cannot be negative!" << endl;
+                        continue;
+                    }
+
                     string cleanISBN = "";
                     for (char c : updatedBook.isbn) {
                         if (c != '-' && c != ' ') {
@@ -714,16 +832,19 @@ void updateBook(vector<Book>& books) {
 
                 if (categoryChoice == "0") {
                     clearScreen();
-                    cout << "Current Book Information:" << endl;
+                    cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
-                    cout << "Book ID:     " << book.bookID << endl;
-                    cout << "Title:       " << book.bookTitle << endl;
-                    cout << "Author:      " << book.author << endl;
-                    cout << "ISBN:        " << book.isbn << endl;
-                    cout << "Category:    " << book.category << endl;
-                    cout << "Quantity:    " << book.quantity << endl;
-                    cout << "Available:   " << book.availableCopies << endl;
+                    cout << "Book ID   : " << book.bookID << endl;
+                    cout << "Title     : " << book.bookTitle << endl;
+                    cout << "Author    : " << book.author << endl;
+                    cout << "ISBN      : " << book.isbn << endl;
+                    cout << "Category  : " << book.category << endl;
+                    cout << "Quantity  : " << book.quantity << endl;
+                    cout << "Available : " << book.availableCopies << endl;
                     cout << string(30, '-') << endl;
+
+                    updatedBook.category = book.category;
+                    validInput = true;
                     break;
                 }
 
@@ -731,46 +852,46 @@ void updateBook(vector<Book>& books) {
                     cout << "Please enter a valid number!" << endl;
                 }
                 else {
-                    int catChoice = stoi(categoryChoice);
+                    int catChoice = safeStoi(categoryChoice);
                     string newCategory;
 
                     switch (catChoice) {
-                    case 1: 
-                        newCategory = "Fiction"; 
+                    case 1:
+                        newCategory = "Fiction";
                         break;
-                    case 2: 
-                        newCategory = "Non-Fiction"; 
+                    case 2:
+                        newCategory = "Non-Fiction";
                         break;
-                    case 3: 
-                        newCategory = "Science Fiction"; 
+                    case 3:
+                        newCategory = "Science Fiction";
                         break;
-                    case 4: 
-                        newCategory = "Fantasy"; 
+                    case 4:
+                        newCategory = "Fantasy";
                         break;
-                    case 5: 
-                        newCategory = "Romance"; 
+                    case 5:
+                        newCategory = "Romance";
                         break;
-                    case 6: 
-                        newCategory = "Mystery"; 
+                    case 6:
+                        newCategory = "Mystery";
                         break;
-                    case 7: 
-                        newCategory = "Horror"; 
+                    case 7:
+                        newCategory = "Horror";
                         break;
-                    case 8: 
-                        newCategory = "Biography"; 
+                    case 8:
+                        newCategory = "Biography";
                         break;
-                    case 9: 
+                    case 9:
                         newCategory = "History";
                         break;
-                    case 10: 
-                        newCategory = "Children's"; 
+                    case 10:
+                        newCategory = "Children's";
                         break;
                     case 11:
                         do {
                             cout << "Enter Category: ";
                             getline(cin, newCategory);
 
-                            if (newCategory.empty()) {
+                            if (newCategory.empty()|| isWhitespaceOnly(newCategory)) {
                                 cout << "Category cannot be empty!" << endl;
                             }
                             else {
@@ -803,15 +924,15 @@ void updateBook(vector<Book>& books) {
 
                 if (input == "0") {
                     clearScreen();
-                    cout << "Current Book Information:" << endl;
+                    cout << "Original Book Information:" << endl;
                     cout << string(30, '-') << endl;
-                    cout << "Book ID:     " << book.bookID << endl;
-                    cout << "Title:       " << book.bookTitle << endl;
-                    cout << "Author:      " << book.author << endl;
-                    cout << "ISBN:        " << book.isbn << endl;
-                    cout << "Category:    " << book.category << endl;
-                    cout << "Quantity:    " << book.quantity << endl;
-                    cout << "Available:   " << book.availableCopies << endl;
+                    cout << "Book ID   : " << book.bookID << endl;
+                    cout << "Title     : " << book.bookTitle << endl;
+                    cout << "Author    : " << book.author << endl;
+                    cout << "ISBN      : " << book.isbn << endl;
+                    cout << "Category  : " << book.category << endl;
+                    cout << "Quantity  : " << book.quantity << endl;
+                    cout << "Available : " << book.availableCopies << endl;
                     cout << string(30, '-') << endl;
                     break;
                 }
@@ -819,9 +940,13 @@ void updateBook(vector<Book>& books) {
                     cout << "Please enter a valid positive number!" << endl;
                 }
                 else {
-                    int qty = stoi(input);
-                    if (qty <= 0) {
-                        cout << "Quantity must be greater than 0" << endl;
+                    int qty = safeStoi(input);
+                    if (qty == -1) {
+                        cout << "Please enter a valid number!" << endl;
+                        continue;
+                    }
+                    else if(qty == book.quantity) {
+                        cout << "No change detected! Quantity is the same as original" << endl;
                     }
                     else {
                         int borrowed = book.quantity - book.availableCopies;
@@ -847,26 +972,27 @@ void updateBook(vector<Book>& books) {
         case 6:
             if (!hasChanges) {
                 cout << "\nNo changes made to save." << endl;
+                cout << "\nPlease press \"Enter\" key back to Book Menu";
+                cin.get();
             }
             else {
                 clearScreen();
                 cout << "Updated Book Information:" << endl;
                 cout << string(30, '-') << endl;
-                cout << "Book ID:     " << updatedBook.bookID << endl;
-                cout << "Title:       " << updatedBook.bookTitle << endl;
-                cout << "Author:      " << updatedBook.author << endl;
-                cout << "ISBN:        " << updatedBook.isbn << endl;
-                cout << "Category:    " << updatedBook.category << endl;
-                cout << "Quantity:    " << updatedBook.quantity << endl;
-                cout << "Available:   " << updatedBook.availableCopies << endl;
+                cout << "Book ID   : " << updatedBook.bookID << endl;
+                cout << "Title     : " << updatedBook.bookTitle << endl;
+                cout << "Author    : " << updatedBook.author << endl;
+                cout << "ISBN      : " << updatedBook.isbn << endl;
+                cout << "Category  : " << updatedBook.category << endl;
+                cout << "Quantity  : " << updatedBook.quantity << endl;
+                cout << "Available : " << updatedBook.availableCopies << endl;
                 cout << string(30, '-') << endl;
 
                 do {
                     cout << "\nDo you want to save these changes? (y/n): ";
-                    cin >> confirm;
-                    cin.ignore();
+                    getline(cin, confirm);
 
-                    if (confirm == 'y' || confirm == 'Y') {
+                    if (confirm == "y" || confirm == "Y") {
                         book = updatedBook;
                         saveBooksToFile(books);
                         cout << "\n=================================" << endl;
@@ -875,17 +1001,15 @@ void updateBook(vector<Book>& books) {
                         cout << "\nPlease press \"Enter\" key back to Book Menu";
 
                         cin.get();
-                        clearScreen();
                         return;
                     }
-                    else if (confirm == 'n' || confirm == 'N') {
+                    else if (confirm == "n" || confirm == "N") {
                         cout << "\n=================================" << endl;
                         cout << "         BOOK CANCELLED" << endl;
                         cout << "=================================" << endl;
                         cout << "\nPlease press \"Enter\" key back to Book Menu";
 
                         cin.get();
-                        clearScreen();
                         return;
                     }
                     else {
@@ -912,13 +1036,16 @@ void updateBook(vector<Book>& books) {
 void deleteBook(vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
-        cout << "\nNo books in the system to delete!" << endl;
+        cout << "\n--- No books in the system to delete. ---" << endl;
+        cout << "\nPlease press \"Enter\" key back to Book Menu";
+
+        cin.get();
         return;
     }
 
     string bookID;
     bool bookFound = false;
-    char confirm;
+    string confirm;
 
     sort(
         books.begin(), books.end(), [](const Book& a, const Book& b) {
@@ -931,14 +1058,15 @@ void deleteBook(vector<Book>& books) {
     cout << "=================================" << endl;
 
     cout << left
+        << string(114, '-') << endl
         << setw(6) << "BookID" << " | "
         << setw(30) << "Title" << " | "
         << setw(25) << "Author" << " | "
         << setw(8) << "ISBN" << " | "
-        << setw(11) << "Category" << " | "
+        << setw(15) << "Category" << " | "
         << setw(3) << "Qty" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(110, '-') << endl;
+    cout << string(114, '-') << endl;
 
     for (int i = 0; i < books.size(); i++) {
         cout << left;
@@ -946,13 +1074,13 @@ void deleteBook(vector<Book>& books) {
         cout << setw(30) << books[i].bookTitle << " | ";
         cout << setw(25) << books[i].author << " | ";
         cout << setw(8) << books[i].isbn << " | ";
-        cout << setw(11) << books[i].category << " | ";
+        cout << setw(15) << books[i].category << " | ";
         cout << right;
         cout << setw(3) << books[i].quantity << " | ";
         cout << setw(5) << books[i].availableCopies << endl;
 
     }
-    cout << string(110, '-') << endl;
+    cout << string(114, '-') << endl;
 
     do {
         cout << "Enter Book ID to delete (0 to return): ";
@@ -962,7 +1090,7 @@ void deleteBook(vector<Book>& books) {
             return;
         }
 
-        if (bookID.empty()) {
+        if (bookID.empty() || isWhitespaceOnly(bookID)) {
             cout << "Book ID cannot be empty!" << endl;
         }
         else {
@@ -970,13 +1098,11 @@ void deleteBook(vector<Book>& books) {
             for (int i = 0; i < upperBookID.length(); i++) {
                 upperBookID[i] = toupper(upperBookID[i]);
             }
-            bookFound = true;
 
-            if (upperBookID.length() < 2 || upperBookID[0] != 'B') {
-                cout << "Please enter a valid Book ID (e.g. B001)" << endl;
+            if (!isValidBookID(upperBookID)) {
+                cout << "Please enter a valid Book ID (format: B001, B002, etc.)" << endl;
             }
             else {
-                
                 int index = findBookIndex(books, upperBookID);
                 if (index != -1) {
                     bookFound = true;
@@ -988,7 +1114,7 @@ void deleteBook(vector<Book>& books) {
                 }
             }
         }
-    } while (!bookFound);     
+    } while (!bookFound);
 
     int index = findBookIndex(books, bookID);
 
@@ -996,7 +1122,6 @@ void deleteBook(vector<Book>& books) {
         cout << "Book with ID '" << bookID << "' not found!" << endl;
         cout << "\nPlease press \"Enter\" key back to Book Menu";
         cin.get();
-        clearScreen();
         return;
     }
 
@@ -1020,10 +1145,9 @@ void deleteBook(vector<Book>& books) {
 
     do {
         cout << "\nAre you sure you want to delete this book? (y/n): ";
-        cin >> confirm;
-        cin.ignore();
+        getline(cin, confirm);
 
-        if (confirm == 'y' || confirm == 'Y') {
+        if (confirm == "y" || confirm == "Y") {
             string deletedID = books[index].bookID;
             string deletedTitle = books[index].bookTitle;
             string deletedAuthor = books[index].author;
@@ -1044,17 +1168,15 @@ void deleteBook(vector<Book>& books) {
             cout << "\nPlease press \"Enter\" key back to Book Menu";
 
             cin.get();
-            clearScreen();
             break;
         }
-        else if (confirm == 'n' || confirm == 'N') {
+        else if (confirm == "n" || confirm == "N") {
             cout << "\n=================================" << endl;
             cout << "        DELETION CANCELLED" << endl;
             cout << "=================================" << endl;
             cout << "\nPlease press \"Enter\" key back to Book Menu";
 
             cin.get();
-            clearScreen();
             break;
         }
         else {
@@ -1066,7 +1188,10 @@ void deleteBook(vector<Book>& books) {
 void searchBook(const vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
-        cout << "\n--- No books in the system to search. ---\n" << endl;
+        cout << "\n--- No books in the system to search. ---" << endl;
+        cout << "\nPlease press \"Enter\" key back to Book Menu";
+
+        cin.get();
         return;
     }
 
@@ -1081,7 +1206,6 @@ void searchBook(const vector<Book>& books) {
         cout << "          Search Book" << endl;
         cout << "=================================" << endl;
 
-        cout << "All available books in system:" << endl;
         cout << string(95, '-') << endl;
         cout << left
             << setw(7) << "    BookID" << " | "
@@ -1107,14 +1231,14 @@ void searchBook(const vector<Book>& books) {
         searchChoice = getValidatedChoice(0, 4);
         cin.ignore();
 
-        if (searchChoice == 0) { 
+        if (searchChoice == 0) {
             return;
         }
 
         cout << "Enter search term: ";
         getline(cin, searchTerm);
 
-        if (searchTerm.empty()) {
+        if (searchTerm.empty() || isWhitespaceOnly(searchTerm)) {
             cout << "Search term cannot be empty!" << endl;
             continue;
         }
@@ -1192,16 +1316,16 @@ void searchBook(const vector<Book>& books) {
             cout << "\nTotal matches found: " << matchCount << endl;
         }
 
-        char again;
+        string again;
         do {
             cout << "\nDo you want to search again? (y/n): ";
             cin >> again;
             cin.ignore();
 
-            if (again == 'y' || again == 'Y') {
+            if (again == "y" || again == "Y") {
                 break;
             }
-            else if (again == 'n' || again == 'N') {
+            else if (again == "n" || again == "N") {
                 return;
             }
             else {
@@ -1219,50 +1343,54 @@ void displayAllBook(const vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
         cout << "\n--- No books found in the system. ---" << endl;
+        cout << "\nPlease press \"Enter\" key back to Book Menu";
+
+        cin.get();
+        return;
     }
     else {
         vector<Book> sortedBooks = books;
         sort(
             sortedBooks.begin(), sortedBooks.end(), [](const Book& a, const Book& b) {
-            return a.bookID < b.bookID;
+                return a.bookID < b.bookID;
             }
         );
 
-        cout << string(110, '-') << endl;
+        cout << string(114, '-') << endl;
         cout << "                    ALL BOOKS IN SYSTEM" << endl;
         cout << "                    Total: " << books.size() << " book(s)" << endl;
-        cout << string(110, '-') << endl;
+        cout << string(114, '-') << endl;
 
         cout << left
             << setw(6) << "BookID" << " | "
             << setw(30) << "Title" << " | "
             << setw(25) << "Author" << " | "
             << setw(8) << "ISBN" << " | "
-            << setw(11) << "Category" << " | "
+            << setw(15) << "Category" << " | "
             << setw(3) << "Qty" << " | "
             << setw(10) << "Available" << endl;
-        cout << string(110, '-') << endl;
+        cout << string(114, '-') << endl;
 
-        for (int i = 0; i < books.size(); i++) {
+        for (int i = 0; i < sortedBooks.size(); i++) {
             cout << left;
-            cout << " " << setw(5) << books[i].bookID << " | ";
-            cout << setw(30) << books[i].bookTitle << " | ";
-            cout << setw(25) << books[i].author << " | ";
-            cout << setw(8) << books[i].isbn << " | ";
-            cout << setw(11) << books[i].category << " | ";
+            cout << " " << setw(5) << sortedBooks[i].bookID << " | ";
+            cout << setw(30) << sortedBooks[i].bookTitle << " | ";
+            cout << setw(25) << sortedBooks[i].author << " | ";
+            cout << setw(8) << sortedBooks[i].isbn << " | ";
+            cout << setw(15) << sortedBooks[i].category << " | ";
             cout << right;
-            cout << setw(3) << books[i].quantity << " | ";
-            cout << setw(5) << books[i].availableCopies << endl;
-            
+            cout << setw(3) << sortedBooks[i].quantity << " | ";
+            cout << setw(5) << sortedBooks[i].availableCopies << endl;
+
         }
-        cout << string(110, '-') << endl;
+        cout << string(114, '-') << endl;
     }
     cout << "\nPlease press \"Enter\" key back to Book Menu";
 
     cin.get();
     clearScreen();
     return;
-    
+
 }
 
 void loadBooksFromFile(vector<Book>& books) {
@@ -1307,17 +1435,22 @@ void loadBooksFromFile(vector<Book>& books) {
 
             string qtyStr, availStr;
             if (getline(ss, qtyStr, '|') && getline(ss, availStr)) {
-                book.quantity = stoi(qtyStr);
-                book.availableCopies = stoi(availStr);
+                // Use safe conversion
+                book.quantity = safeStoiFromFile(qtyStr, 0);
+                book.availableCopies = safeStoiFromFile(availStr, 0);
 
-                books.push_back(book);
-                bookCount++;
+                if (book.quantity > 0) {
+                    books.push_back(book);
+                    bookCount++;
+                }
+                else {
+                    cout << "Warning: Skipping book with invalid quantity: " << book.bookID << endl;
+                }
             }
         }
     }
 
     file.close();
-    cout << "Loaded " << bookCount << " book(s) from file." << endl;
 }
 
 void saveBooksToFile(const vector<Book>& books) {
@@ -1343,15 +1476,29 @@ void saveBooksToFile(const vector<Book>& books) {
     file.close();
 }
 
-void sortBooksByID(vector<Book>& books) {
-    for (int i = 0; i < books.size() - 1; i++) {
-        for (int j = 0; j < books.size() - i - 1; j++) {
-            if (books[j].bookID > books[j + 1].bookID) {
-                Book temp = books[j];
-                books[j] = books[j + 1];
-                books[j + 1] = temp;
-            }
+
+int safeStoiFromFile(const string& str, int defaultValue = 0) {
+    if (str.empty()) {
+        return defaultValue;
+    }
+
+    // Check if all characters are digits
+    for (char c : str) {
+        if (!isdigit(c)) {
+            return defaultValue;
         }
+    }
+
+    try {
+        size_t pos;
+        int result = stoi(str, &pos);
+        if (pos != str.length()) {
+            return defaultValue;
+        }
+        return result;
+    }
+    catch (...) {
+        return defaultValue;
     }
 }
 
@@ -1377,7 +1524,13 @@ int getValidatedChoice(int minVal, int maxVal) {
             continue;
         }
 
-        choice = stoi(input);
+        int tempChoice = safeStoi(input);
+        if (tempChoice == -1) {
+            cout << "Please enter a valid number!" << endl;
+            continue;
+        }
+
+        choice = tempChoice;
 
         if (choice >= minVal && choice <= maxVal) {
             valid = true;
@@ -1391,5 +1544,5 @@ int getValidatedChoice(int minVal, int maxVal) {
 }
 
 void clearScreen() {
-	system("cls"); 
+    system("cls");
 }
