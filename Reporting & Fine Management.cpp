@@ -326,7 +326,7 @@ void payFine() {
 	cout << "-------------------------------------------" << endl;
 
 	if (!hasUnpaid) {
-		cout << "\n[INFO} No outstanding fines for this member." << endl;
+		cout << "\n[INFO] No outstanding fines for this member." << endl;
 		return;
 	}
 
