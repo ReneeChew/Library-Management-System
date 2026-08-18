@@ -205,10 +205,21 @@ void calculateOverdueFine() {
 
 	string memberID, bookID;
 
-	cout << "Enter Member ID: ";
+	cout << "Enter Member ID (or '0' to exit): ";
 	cin >> memberID;
-	cout << "Enter Book ID: ";
+	if (memberID == "0") {
+		cout << "\n[INFO] Operation cancelled." << endl;
+		pauseScreen();
+		return;
+	}
+
+	cout << "Enter Book ID (or '0' to exit): ";
 	cin >> bookID;
+	if (bookID == "0") {
+		cout << "\n[INFO] Operation cancelled." << endl;
+		pauseScreen();
+		return;
+	}
 
 	bool found = false;
 	string today = getCurrentDate();
@@ -277,8 +288,13 @@ void payFine() {
 	cout << "===========================================" << endl;
 
 	string memberID;
-	cout << "Enter Member ID: ";
+	cout << "Enter Member ID(or '0' to exit): ";
 	cin >> memberID;
+	if (memberID == "0") {
+		cout << "\n[INFO] Operation cancelled." << endl;
+		pauseScreen();
+		return;
+	}
 
 	double totalFine = 0.0;
 	bool hasUnpaid = false;
