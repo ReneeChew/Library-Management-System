@@ -115,7 +115,8 @@ bool validName(const string& name);
 bool validPhone(const string& phone);
 bool validEmail(const string& email);
 
-//login madule
+//login module
+void loginScreen();
 bool login(string& loggedInRole, string& loggedInMemberID);
 
 //BOOK MANAGEMENT//
@@ -982,7 +983,6 @@ void memberBorrowMenu(const string& memberID, vector<Book>& books, vector<Borrow
         cout << "0. Back\n";
         cout << "=============================================\n";
 
-        cout << "Enter choice: ";
         choice = getValidatedChoice(0, 6);
         cin.ignore();
 
@@ -1845,7 +1845,6 @@ void adminMenu()
         cout << "0. Logout\n";
         cout << "=============================================\n";
 
-        cout << "Enter choice: ";
         choice = getValidatedChoice(0, 4);
 
         switch (choice) {
@@ -1890,7 +1889,6 @@ void memberManagement()
         cout << "0. Back\n";
         cout << "=============================================\n";
 
-        cout << "Enter choice: ";
         choice = getValidatedChoice(0, 5);
         cin.ignore();
 
@@ -1990,7 +1988,7 @@ void addMember()
         cout << "1. Student\n";
         cout << "2. Staff\n";
         cout << "3. Public\n";
-        cout << "Enter choice: ";
+
         typeChoice = getValidatedChoice(1, 3);
 
         if (typeChoice == 1) {
@@ -2043,7 +2041,7 @@ void displayMembers()
         return;
     }
 
-    cout << left 
+    cout << left
         << setw(10) << "ID" << " | " << setw(20) << "Name" << " | "
         << setw(15) << "Phone" << " | " << setw(30) << "Email" << " | "
         << setw(15) << "Type" << " | " << setw(12) << "Status" << endl;
@@ -2070,29 +2068,41 @@ void searchMember()
 
     string searchID;
 
-    cout << "Enter Member ID: ";
-    cin >> searchID;
-    searchID = toUpperCase(searchID);
-    cin.ignore();
+	while (true)
+	{
+        cout << "Enter Member ID: ";
+        cin >> searchID;
 
-    for (const Member& member : members)
-    {
-        if (member.memberID == searchID)
+        searchID = toUpperCase(searchID);
+        cin.ignore();
+        bool found = false;
+
+        for (const Member& member : members)
         {
-            cout << "\nMember found!\n";
-            cout << "---------------------------------------------\n";
-            cout << "Member ID       : " << member.memberID << endl;
-            cout << "Member Name     : " << member.memberName << endl;
-            cout << "Phone Number    : " << member.phoneNum << endl;
-            cout << "Email           : " << member.email << endl;
-            cout << "Membership Type : " << member.membershipType << endl;
-            cout << "Status          : " << member.membershipStatus << endl;
-            cout << "---------------------------------------------\n";
+            if (member.memberID == searchID)
+            {
+                cout << "\nMember found!\n";
+                cout << "---------------------------------------------\n";
+                cout << "Member ID       : " << member.memberID << endl;
+                cout << "Member Name     : " << member.memberName << endl;
+                cout << "Phone Number    : " << member.phoneNum << endl;
+                cout << "Email           : " << member.email << endl;
+                cout << "Membership Type : " << member.membershipType << endl;
+                cout << "Status          : " << member.membershipStatus << endl;
+                cout << "---------------------------------------------\n";
 
-            return;
+				found = true;
+				break;
+            }
         }
-    }
-    cout << "\nMember with ID " << searchID << " not found.\n";
+
+        if (found){
+            break;
+        }
+        cout << "\nMember with ID " << searchID << " not found.\n";
+        cout << "Please enter the Member ID again.\n\n";
+	}
+    
 }
 // update member function
 void updateMember()
@@ -2103,166 +2113,175 @@ void updateMember()
 
     string searchID;
 
-    cout << "Enter Member ID: ";
-    cin >> searchID;
-    searchID = toUpperCase(searchID);
-    cin.ignore();
-
-    for (Member& member : members)
+    while (true)
     {
-        if (member.memberID == searchID) {
-            int choice;
+        cout << "Enter Member ID: ";
+        cin >> searchID;
 
-            while (true)
-            {
-                cout << "\n---------------------------------------------\n";
-                cout << "Member ID       : " << member.memberID << endl;
-                cout << "Member Name     : " << member.memberName << endl;
-                cout << "Phone Number    : " << member.phoneNum << endl;
-                cout << "Email           : " << member.email << endl;
-                cout << "Membership Type : " << member.membershipType << endl;
-                cout << "---------------------------------------------\n";
+        searchID = toUpperCase(searchID);
+        cin.ignore();
+        bool found = false;
 
-                cout << "\nWhat do you want to update?\n";
-                cout << "1. Member Name\n";
-                cout << "2. Phone Number\n";
-                cout << "3. Email\n";
-                cout << "4. Membership Type\n";
-                cout << "5. Membership Status\n";
-                cout << "6. Back\n";
-                cout << "Enter choice: ";
-                choice = getValidatedChoice(1, 6);
+        for (Member& member : members)
+        {
+            if (member.memberID == searchID) {
+                found = true;
+                int choice;
 
-                // Update Name
-                if (choice == 1)
+                while (true)
                 {
-                    cin.ignore();
+                    cout << "\n---------------------------------------------\n";
+                    cout << "Member ID       : " << member.memberID << endl;
+                    cout << "Member Name     : " << member.memberName << endl;
+                    cout << "Phone Number    : " << member.phoneNum << endl;
+                    cout << "Email           : " << member.email << endl;
+                    cout << "Membership Type : " << member.membershipType << endl;
+                    cout << "---------------------------------------------\n";
 
-                    cout << "Enter New Name: ";
-                    getline(cin, member.memberName);
+                    cout << "\nWhat do you want to update?\n";
+                    cout << "1. Member Name\n";
+                    cout << "2. Phone Number\n";
+                    cout << "3. Email\n";
+                    cout << "4. Membership Type\n";
+                    cout << "5. Membership Status\n";
+                    cout << "6. Back\n";
+                    choice = getValidatedChoice(1, 6);
 
-                    if (validName(member.memberName))
+                    // Update Name
+                    if (choice == 1)
                     {
+                        cin.ignore();
+
+                        cout << "Enter New Name: ";
+                        getline(cin, member.memberName);
+
+                        if (validName(member.memberName))
+                        {
+                            saveMembers();
+                            cout << "Name updated successfully!\n";
+                        }
+                        else
+                        {
+                            cout << "Invalid name. Name can only contain letters and spaces.\n";
+                        }
+                    }
+
+                    // Update Phone
+                    else if (choice == 2)
+                    {
+                        cin.ignore();
+
+                        cout << "Enter New Phone Number: ";
+                        getline(cin, member.phoneNum);
+
+                        if (validPhone(member.phoneNum))
+                        {
+                            saveMembers();
+                            cout << "Phone number updated successfully!\n";
+                        }
+                        else
+                        {
+                            cout << "Invalid phone number. Please enter 10 or 11 digits only.\n";
+                        }
+                    }
+
+                    // Update Email
+                    else if (choice == 3)
+                    {
+                        cin.ignore();
+
+                        cout << "Enter New Email: ";
+                        getline(cin, member.email);
+
+                        if (validEmail(member.email)) {
+                            saveMembers();
+                            cout << "Email updated successfully!\n";
+                        }
+                        else
+                        {
+                            cout << "Invalid email format.\n";
+                        }
+                    }
+
+                    // Update Membership Type
+                    else if (choice == 4)
+                    {
+                        int typeChoice;
+
+                        cout << "\n1. Student\n";
+                        cout << "2. Staff\n";
+                        cout << "3. Public\n";
+                        typeChoice = getValidatedChoice(1, 3);
+
+                        if (typeChoice == 1)
+                        {
+                            member.membershipType = "Student";
+                        }
+                        else if (typeChoice == 2)
+                        {
+                            member.membershipType = "Staff";
+                        }
+                        else if (typeChoice == 3)
+                        {
+                            member.membershipType = "Public";
+                        }
+                        else
+                        {
+                            cout << "Invalid choice.\n";
+                            continue;
+                        }
+
                         saveMembers();
-                        cout << "Name updated successfully!\n";
+                        cout << "Membership type updated successfully!\n";
                     }
-                    else
+
+                    // Update Membership Status
+                    else if (choice == 5)
                     {
-                        cout << "Invalid name. Name can only contain letters and spaces.\n";
-                    }
-                }
+                        int statusChoice;
 
-                // Update Phone
-                else if (choice == 2)
-                {
-                    cin.ignore();
+                        cout << "\nSelect Membership Status:\n";
+                        cout << "1. Active\n";
+                        cout << "2. Inactive\n";
+                        cout << "3. Suspended\n";
+                        statusChoice = getValidatedChoice(1, 3);
 
-                    cout << "Enter New Phone Number: ";
-                    getline(cin, member.phoneNum);
+                        if (statusChoice == 1) {
+                            member.membershipStatus = "Active";
+                        }
+                        else if (statusChoice == 2) {
+                            member.membershipStatus = "Inactive";
+                        }
+                        else if (statusChoice == 3) {
+                            member.membershipStatus = "Suspended";
+                        }
+                        else {
+                            cout << "Invalid choice. Please enter 1-3.\n";
+                            continue;
+                        }
 
-                    if (validPhone(member.phoneNum))
-                    {
                         saveMembers();
-                        cout << "Phone number updated successfully!\n";
+                        cout << "Membership status updated successfully!\n";
                     }
-                    else
+
+                    // Back
+                    else if (choice == 6)
                     {
-                        cout << "Invalid phone number. Please enter 10 or 11 digits only.\n";
+                        return;
                     }
-                }
-
-                // Update Email
-                else if (choice == 3)
-                {
-                    cin.ignore();
-
-                    cout << "Enter New Email: ";
-                    getline(cin, member.email);
-
-                    if (validEmail(member.email)) {
-                        saveMembers();
-                        cout << "Email updated successfully!\n";
-                    }
-                    else
-                    {
-                        cout << "Invalid email format.\n";
-                    }
-                }
-
-                // Update Membership Type
-                else if (choice == 4)
-                {
-                    int typeChoice;
-
-                    cout << "\n1. Student\n";
-                    cout << "2. Staff\n";
-                    cout << "3. Public\n";
-                    cout << "Enter choice: ";
-                    typeChoice = getValidatedChoice(1, 3);
-
-                    if (typeChoice == 1)
-                    {
-                        member.membershipType = "Student";
-                    }
-                    else if (typeChoice == 2)
-                    {
-                        member.membershipType = "Staff";
-                    }
-                    else if (typeChoice == 3)
-                    {
-                        member.membershipType = "Public";
-                    }
-                    else
-                    {
-                        cout << "Invalid choice.\n";
-                        continue;
-                    }
-
-                    saveMembers();
-                    cout << "Membership type updated successfully!\n";
-                }
-
-                // Update Membership Status
-                else if (choice == 5)
-                {
-                    int statusChoice;
-
-                    cout << "\nSelect Membership Status:\n";
-                    cout << "1. Active\n";
-                    cout << "2. Inactive\n";
-                    cout << "3. Suspended\n";
-                    cout << "Enter choice: ";
-
-                    statusChoice = getValidatedChoice(1, 3);
-
-                    if (statusChoice == 1) {
-                        member.membershipStatus = "Active";
-                    }
-                    else if (statusChoice == 2) {
-                        member.membershipStatus = "Inactive";
-                    }
-                    else if (statusChoice == 3) {
-                        member.membershipStatus = "Suspended";
-                    }
-                    else {
-                        cout << "Invalid choice. Please enter 1-3.\n";
-                        continue;
-                    }
-
-                    saveMembers();
-                    cout << "Membership status updated successfully!\n";
-                }
-
-                // Back
-                else if (choice == 6)
-                {
-                    return;
                 }
             }
         }
+        if (found)
+        {
+            break;
+        }
+
+        cout << "\nMember with ID " << searchID << " not found.\n";
+        cout << "Please enter the Member ID again.\n\n";
     }
-    cout << "\nMember with ID " << searchID << " not found.\n";
 }
+
 // delete member function
 void deleteMember()
 {
@@ -2312,6 +2331,7 @@ void deleteMember()
                         members.erase(members.begin() + i);
                         saveMembers();
                         cout << "\nMember deleted successfully!\n";
+                        pauseScreen();
                         return;
                     }
                     else if (confirmation == "n" || confirmation == "N") {
@@ -2354,7 +2374,6 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
         cout << "0. Logout\n";
         cout << "=============================================\n";
 
-        cout << "Enter choice: ";
         choice = getValidatedChoice(0, 3);
 
         switch (choice) {
@@ -2367,7 +2386,6 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
             cout << "2. Edit Profile\n";
             cout << "0. Back\n";
             cout << "=============================================\n";
-            cout << "Enter choice: ";
 
             int profileChoice;
             profileChoice = getValidatedChoice(0, 2);
@@ -2446,64 +2464,72 @@ void editProfile(const string& memberID)
                 cout << "\n1. Edit Name\n";
                 cout << "2. Edit Phone Number\n";
                 cout << "3. Edit Email\n";
-                cout << "4. Back\n";
-                cout << "Enter choice: ";
+                cout << "0. Back\n";
 
-                choice = getValidatedChoice(1, 4);
+                choice = getValidatedChoice(0, 3);
 
-                if (choice == 1) {
+                if (choice == 1)
+                {
                     cin.ignore();
 
-                    string newName;
-
-                    cout << "Enter New Name: ";
-                    getline(cin, newName);
-
-                    if (validName(newName))
+                    while (true)
                     {
-                        member.memberName = newName;
-                        saveMembers();
-                        cout << "Name updated successfully!\n";
-                    }
-                    else
-                    {
-                        cout << "Invalid name. Name can only contain letters and spaces.\n";
+                        cout << "Enter New Name: ";
+                        getline(cin, member.memberName);
+
+                        if (validName(member.memberName))
+                        {
+                            saveMembers();
+                            cout << "Name updated successfully!\n";
+                            break;
+                        }
+                        else
+                        {
+                            cout << "Invalid name. Please enter letters only.\n";
+                        }
                     }
                 }
 
-                else if (choice == 2) {
+                else if (choice == 2)
+                {
                     cin.ignore();
 
-                    string newPhone;
-
-                    cout << "Enter New Phone Number: ";
-                    getline(cin, newPhone);
-
-                    if (validPhone(newPhone))
+                    while (true)
                     {
-                        member.phoneNum = newPhone;
-                        saveMembers();
-                        cout << "Phone number updated successfully!\n";
-                    }
-                    else
-                    {
-                        cout << "Invalid phone number. Please enter 10 or 11 digits only.\n";
+                        cout << "Enter New Phone Number: ";
+                        getline(cin, member.phoneNum);
+
+                        if (validPhone(member.phoneNum))
+                        {
+                            saveMembers();
+                            cout << "Phone number updated successfully!\n";
+                            break;
+                        }
+                        else
+                        {
+                            cout << "Invalid phone number. Please enter 10 or 11 digits.\n";
+                        }
                     }
                 }
-
-                else if (choice == 3) {
+                else if (choice == 3)
+                {
                     cin.ignore();
 
-                    cout << "Enter New Email: ";
-                    getline(cin, member.email);
-
-                    if (validEmail(member.email)) {
-                        saveMembers();
-                        cout << "Email updated successfully!\n";
-                    }
-                    else
+                    while (true)
                     {
-                        cout << "Invalid email format.\n";
+                        cout << "Enter New Email: ";
+                        getline(cin, member.email);
+
+                        if (validEmail(member.email))
+                        {
+                            saveMembers();
+                            cout << "Email updated successfully!\n";
+                            break;
+                        }
+                        else
+                        {
+                            cout << "Invalid email format.\n";
+                        }
                     }
                 }
 
@@ -2627,6 +2653,7 @@ bool validName(const string& name) {
 
     return true;
 }
+
 bool validPhone(const string& phone) {
     // Check if empty
     if (phone.empty()) {
@@ -2646,6 +2673,7 @@ bool validPhone(const string& phone) {
     }
     return true;
 }
+
 bool validEmail(const string& email) {
     int atCount = 0;
     int dotCount = 0;
@@ -2686,13 +2714,40 @@ bool validEmail(const string& email) {
     return true;
 }
 
+//login module - Display Login Screen
+void loginScreen()
+{
+    clearScreen();
+
+    cout << "\n\n";
+    cout << "               ----------------------------------------------\n";
+    cout << "              |   ----------------------------------------   |\n";
+    cout << "              |  |                                        |  |\n";
+    cout << "              |  |              SMART LIBRARY             |  |\n";
+    cout << "              |  |            MANAGEMENT SYSTEM           |  |\n";
+    cout << "              |  |                                        |  |\n";
+    cout << "              |  |    WELCOME TO THE ULTIMATE READING     |  |\n";
+    cout << "              |  |               EXPERIENCE!              |  |\n";
+    cout << "              |  |                                        |  |\n";
+    cout << "              |  |    +===============================+   |  |\n";
+    cout << "              |  |    |      Knowledge is Power.      |   |  |\n";
+    cout << "              |  |    |      Read, Learn, Grow!       |   |  |\n";
+    cout << "              |  |    +===============================+   |  |\n";
+    cout << "              |  |                                        |  |\n";
+    cout << "              |  |                                        |  |\n";
+    cout << "              |   ----------------------------------------   |\n";
+    cout << "               ----------------------------------------------\n";
+}
+
 //login module
 bool login(string& loggedInRole, string& loggedInMemberID)
 {
     string username;
     string password;
 
-    cout << "Welcome to the Smart Library Management System!\n";
+    loginScreen();
+
+    cout << "\nWelcome to the Smart Library Management System!\n";
     cout << "Please log in to continue.\n\n";
 
     cout << "Username: ";
