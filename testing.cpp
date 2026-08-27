@@ -4590,18 +4590,25 @@ void payFine() {
 
     cout << "Enter Member ID (or '0' to exit): ";
     cin >> memberID;
-    cin.get();
+    cin.ignore();
 
     if (memberID == "0") {
         cout << "\n[INFO] Operation cancelled." << endl;
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         pauseScreen();
         return;
     }
 
     memberID = toUpperCase(memberID);
 
-    loadBorrowRecords(borrowRecords);
+    string today = getCurrentDate();
+    for (auto& record : borrowRecords) {
+        if (record.memberID == memberID &&
+            record.status != "Returned" &&
+            (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid")) {
+            applyFineRules(record, today);
+        }
+    }
+    saveBorrowRecords(borrowRecords);
 
     double totalFine = 0.0;
     bool hasUnpaid = false;
