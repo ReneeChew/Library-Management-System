@@ -6,4 +6,5 @@ B004|Books Lover|Emily Henry|42345678|Romance|10|9
 B005|Bismillah|Karimah|88888888|Horror|33|33
 B006|Jurassic World|Michael Crichton|62345678|Fiction|8|7
 B007|Harry Potter|J.K. Rowling|99999999|Fantasy|6|5
-B008|IlikeSandwich|IlikeAisKrim|32135642|Science Fiction|12|12
+B008|LeaderPlz|NeeNee|32135642|Science Fiction|12|12
+B009|LeaderIwanttoSleep|It's me|55667788|Children's|5|5
