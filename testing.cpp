@@ -106,14 +106,15 @@ void viewProfile(const string& memberID);
 void editProfile(const string& memberID);
 void adminMenu();
 void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord>& records);
+
 // file handling functions
 void saveMembers();
 void loadMembers();
 
 string generateMemberID();
-bool validName(const string& name);
-bool validPhone(const string& phone);
-bool validEmail(const string& email);
+bool validName(const string& name, string& errorMessage);
+bool validPhone(const string& phone, string& errorMessage);
+bool validEmail(const string& email, string& errorMessage);
 
 //login module
 void loginScreen();
@@ -1813,7 +1814,7 @@ void clearScreen() {
     system("cls");
 }
 void pauseScreen() {
-    cout << "\nPlease press \"Enter\" key back to Continue.....";
+    cout << "\nPlease press \"Enter\" key to Continue.....";
     cin.get();
 }
 string toUpperCase(string text) {
@@ -1929,6 +1930,7 @@ void memberManagement()
 // add member function
 void addMember()
 {
+    clearScreen();
     cout << "\n=============================================\n";
     cout << "              ADD NEW MEMBER\n";
     cout << "=============================================\n";
@@ -1946,11 +1948,13 @@ void addMember()
         cout << "Enter Member Name: ";
         getline(cin, newMember.memberName);
 
-        if (validName(newMember.memberName)) {
+        string errorMessage;
+        if (validName(newMember.memberName, errorMessage)) {
             break;
         }
-
-        cout << "Invalid name. Name can only contain letters and spaces.\n";
+        else {
+            cout << errorMessage << endl;
+        }
     }
 
     // Phone Number
@@ -1959,11 +1963,13 @@ void addMember()
         cout << "Enter Phone Number: ";
         getline(cin, newMember.phoneNum);
 
-        if (validPhone(newMember.phoneNum)) {
+        string errorMessage;
+        if (validPhone(newMember.phoneNum, errorMessage)) {
             break;
         }
-
-        cout << "Invalid phone number. Please enter 10 or 11 digits only.\n";
+        else {
+            cout << errorMessage << endl;
+        }
     }
 
     // Email
@@ -1972,11 +1978,13 @@ void addMember()
         cout << "Enter Email: ";
         getline(cin, newMember.email);
 
-        if (validEmail(newMember.email)) {
+        string errorMessage;
+        if (validEmail(newMember.email, errorMessage)) {
             break;
         }
-
-        cout << "Invalid email format.\n";
+        else {
+            cout << errorMessage << endl;
+        }
     }
 
     // Membership Type
@@ -2018,6 +2026,7 @@ void addMember()
     saveMembers();
 
     cout << "\nMember added successfully!\n";
+	cout << "Data saved to members.txt\n";
     cout << "---------------------------------------------\n";
     cout << "Member ID       : " << newMember.memberID << endl;
     cout << "Member Name     : " << newMember.memberName << endl;
@@ -2026,7 +2035,10 @@ void addMember()
     cout << "Membership Type : " << newMember.membershipType << endl;
     cout << "Status          : " << newMember.membershipStatus << endl;
     cout << "---------------------------------------------\n";
+
+    cin.get();
 }
+
 // display all members function
 void displayMembers()
 {
@@ -2059,9 +2071,11 @@ void displayMembers()
     cout << "----------------------------------------------------------------------------------------------------------------\n";
     cout << "Total Members: " << members.size() << endl;
 }
+
 // search member function
 void searchMember()
 {
+    clearScreen();
     cout << "\n=============================================\n";
     cout << "              SEARCH MEMBER\n";
     cout << "=============================================\n";
@@ -2107,6 +2121,7 @@ void searchMember()
 // update member function
 void updateMember()
 {
+    clearScreen();
     cout << "\n=============================================\n";
     cout << "              UPDATE MEMBER\n";
     cout << "=============================================\n";
@@ -2144,44 +2159,47 @@ void updateMember()
                     cout << "3. Email\n";
                     cout << "4. Membership Type\n";
                     cout << "5. Membership Status\n";
-                    cout << "6. Back\n";
-                    choice = getValidatedChoice(1, 6);
+                    cout << "0. Back\n";
+                    choice = getValidatedChoice(0, 5);
 
                     // Update Name
                     if (choice == 1)
                     {
                         cin.ignore();
 
-                        cout << "Enter New Name: ";
-                        getline(cin, member.memberName);
+                        string newName;
+                        string errorMessage;
 
-                        if (validName(member.memberName))
+                        cout << "Enter New Name: ";
+                        getline(cin, newName);   
+
+                        if (validName(newName, errorMessage))
                         {
+                            member.memberName = newName; 
                             saveMembers();
                             cout << "Name updated successfully!\n";
                         }
                         else
                         {
-                            cout << "Invalid name. Name can only contain letters and spaces.\n";
+                            cout << errorMessage << endl;
                         }
                     }
 
                     // Update Phone
-                    else if (choice == 2)
-                    {
+                    else if (choice == 2) {
                         cin.ignore();
-
+                        string newPhone;
                         cout << "Enter New Phone Number: ";
-                        getline(cin, member.phoneNum);
+                        getline(cin, newPhone);
 
-                        if (validPhone(member.phoneNum))
-                        {
+                        string errorMessage;
+                        if (validPhone(newPhone, errorMessage)) {
+                            member.phoneNum = newPhone;
                             saveMembers();
                             cout << "Phone number updated successfully!\n";
                         }
-                        else
-                        {
-                            cout << "Invalid phone number. Please enter 10 or 11 digits only.\n";
+                        else {
+                            cout << errorMessage << endl;  
                         }
                     }
 
@@ -2190,16 +2208,21 @@ void updateMember()
                     {
                         cin.ignore();
 
-                        cout << "Enter New Email: ";
-                        getline(cin, member.email);
+                        string newEmail;        
+                        string errorMessage;   
 
-                        if (validEmail(member.email)) {
+                        cout << "Enter New Email: ";
+                        getline(cin, newEmail); 
+
+                        if (validEmail(newEmail, errorMessage))
+                        {
+                            member.email = newEmail;  
                             saveMembers();
                             cout << "Email updated successfully!\n";
                         }
                         else
                         {
-                            cout << "Invalid email format.\n";
+                            cout << errorMessage << endl;
                         }
                     }
 
@@ -2265,7 +2288,7 @@ void updateMember()
                     }
 
                     // Back
-                    else if (choice == 6)
+                    else if (choice == 0)
                     {
                         return;
                     }
@@ -2287,6 +2310,7 @@ void deleteMember()
 {
     while (true)
     {
+        clearScreen();
         cout << "\n=============================================\n";
         cout << "              DELETE MEMBER\n";
         cout << "=============================================\n";
@@ -2310,7 +2334,6 @@ void deleteMember()
         {
             if (members[i].memberID == searchID)
             {
-                clearScreen();
                 found = true;
 
                 cout << "\nMember found!\n";
@@ -2331,12 +2354,10 @@ void deleteMember()
                         members.erase(members.begin() + i);
                         saveMembers();
                         cout << "\nMember deleted successfully!\n";
-                        pauseScreen();
                         return;
                     }
                     else if (confirmation == "n" || confirmation == "N") {
                         cout << "\nDelete cancelled.\n";
-                        pauseScreen();
                         break;
                     }
                     else {
@@ -2352,6 +2373,7 @@ void deleteMember()
         if (!found) {
             cout << "\nMember with ID " << searchID << " not found.\n";
             cout << "Please enter a valid Member ID.\n";
+			cin.get();
         }
     }
 }
@@ -2477,7 +2499,8 @@ void editProfile(const string& memberID)
                         cout << "Enter New Name: ";
                         getline(cin, member.memberName);
 
-                        if (validName(member.memberName))
+                        string errorMessage;
+                        if (validName(member.memberName, errorMessage))
                         {
                             saveMembers();
                             cout << "Name updated successfully!\n";
@@ -2485,7 +2508,7 @@ void editProfile(const string& memberID)
                         }
                         else
                         {
-                            cout << "Invalid name. Please enter letters only.\n";
+                            cout << errorMessage << endl;
                         }
                     }
                 }
@@ -2499,7 +2522,8 @@ void editProfile(const string& memberID)
                         cout << "Enter New Phone Number: ";
                         getline(cin, member.phoneNum);
 
-                        if (validPhone(member.phoneNum))
+                        string errorMessage;
+                        if (validPhone(member.phoneNum, errorMessage))
                         {
                             saveMembers();
                             cout << "Phone number updated successfully!\n";
@@ -2507,10 +2531,11 @@ void editProfile(const string& memberID)
                         }
                         else
                         {
-                            cout << "Invalid phone number. Please enter 10 or 11 digits.\n";
+                            cout << errorMessage << endl;
                         }
                     }
                 }
+
                 else if (choice == 3)
                 {
                     cin.ignore();
@@ -2520,7 +2545,8 @@ void editProfile(const string& memberID)
                         cout << "Enter New Email: ";
                         getline(cin, member.email);
 
-                        if (validEmail(member.email))
+                        string errorMessage;
+                        if (validEmail(member.email, errorMessage))
                         {
                             saveMembers();
                             cout << "Email updated successfully!\n";
@@ -2528,7 +2554,7 @@ void editProfile(const string& memberID)
                         }
                         else
                         {
-                            cout << "Invalid email format.\n";
+                            cout << errorMessage << endl;
                         }
                     }
                 }
@@ -2640,13 +2666,15 @@ string generateMemberID() {
     return memberID;
 }
 
-bool validName(const string& name) {
-    if (name.empty()) {
+bool validName(const string& name, string& errorMessage) {
+    if (name.empty() || isWhitespaceOnly(name)) {
+        errorMessage = "Invalid input. Name cannot be empty.";
         return false;
     }
 
     for (char c : name) {
         if (!isalpha(c) && c != ' ') {
+            errorMessage = "Invalid name. Name can only contain letters and spaces.";
             return false;
         }
     }
@@ -2654,27 +2682,36 @@ bool validName(const string& name) {
     return true;
 }
 
-bool validPhone(const string& phone) {
+bool validPhone(const string& phone, string& errorMessage) {
     // Check if empty
     if (phone.empty()) {
+        errorMessage = "Invalid input. Phone number cannot be empty.";
         return false;
     }
 
     // Check if all characters are digits
     for (char c : phone) {
         if (!isdigit(c)) {
+            errorMessage = "Invalid phone number. Phone number can only contain digits.";
             return false;
         }
     }
 
     // Check length
     if (phone.length() < 10 || phone.length() > 11) {
+        errorMessage = "Invalid phone number. Phone number must be between 10 and 11 digits.";
         return false;
     }
     return true;
 }
 
-bool validEmail(const string& email) {
+bool validEmail(const string& email, string& errorMessage) {
+    // Check if empty
+    if (email.empty() || isWhitespaceOnly(email)) {
+        errorMessage = "Invalid input. Email cannot be empty.";
+        return false;
+    }
+
     int atCount = 0;
     int dotCount = 0;
     int atPosition = -1;
@@ -2692,25 +2729,32 @@ bool validEmail(const string& email) {
         }
     }
 
-    if (email.empty()) {
-        return false;
-    }
-
     if (atCount != 1) {
+        errorMessage = "Invalid email format. Email must contain exactly one '@' symbol.";
         return false;
     }
 
     if (dotCount < 1) {
+        errorMessage = "Invalid email format. Email must contain at least one '.' symbol.";
         return false;
     }
 
     if (atPosition == 0) {
+        errorMessage = "Invalid email format. Email cannot start with '@'.";
         return false;
     }
 
     if (dotPosition <= atPosition + 1) {
+        errorMessage = "Invalid email format. There must be characters between '@' and '.'.";
         return false;
     }
+
+    // Check if there are characters after the last dot
+    if (dotPosition >= email.length() - 1) {
+        errorMessage = "Invalid email format. Email must have characters after the last '.'.";
+        return false;
+    }
+
     return true;
 }
 
@@ -2751,10 +2795,22 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     cout << "Please log in to continue.\n\n";
 
     cout << "Username: ";
-    cin >> username;
+    getline(cin, username);
 
     cout << "Password: ";
-    cin >> password;
+    getline(cin, password);
+
+    if (username.empty()) {
+        cout << "\n[ERROR] Username cannot be empty! Please try again.\n\n";
+        cin.get();
+        return false;
+    }
+
+    if (password.empty()) {
+        cout << "\n[ERROR] Password cannot be empty! Please try again.\n\n";
+        cin.get();
+        return false;
+    }
 
     ifstream file("users.txt");
 
@@ -2799,12 +2855,14 @@ bool login(string& loggedInRole, string& loggedInMemberID)
 
             return true;
         }
+
     }
 
     file.close();
 
     cout << "\nInvalid username or password.\n";
     cout << "Please check your credentials again.\n\n";
+	pauseScreen();
     return false;
 }
 
