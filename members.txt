@@ -3,4 +3,4 @@ M002|Alice Tan|0127744389|alice@gmail.com|Student|Active
 M003|John Lim|01123456789|john@gmail.com|Staff|Active
 M004|Hahaha|0134567890|haha@gmail.com|Public|Active
 M005|Jing|0164588125|jing@gmail.com|Staff|Active
-
+M006|NeeNee|01233445566|neenee@gmail.com|Staff|Active
