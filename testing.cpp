@@ -2678,7 +2678,7 @@ void loadMembers() {
 
     file.close();
 
-    cout << "Loaded " << members.size() << " member(s)." << endl;
+    // cout << "Loaded " << members.size() << " member(s)." << endl;
 }
 
 string generateMemberID() {
