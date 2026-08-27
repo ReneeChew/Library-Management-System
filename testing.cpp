@@ -4364,22 +4364,20 @@ bool applyFineRules(BorrowRecord& record, const string& asOfDate) {
     if (overdueDays > 0) {
         double calculatedFine = calculateFineAmount(record.dueDate, asOfDate);
 
-        if (record.paymentStatus == "N/A") {
+        if (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid") {
             record.fineAmount = calculatedFine;
-            record.paymentStatus = "Unpaid";
-            changed = true;
-        }
-        else if (record.paymentStatus == "Unpaid") {
-            if (record.fineAmount <= FINE_EPSILON) {
+            if (record.paymentStatus == "N/A") {
+                record.paymentStatus = "Unpaid";
+                changed = true;
+            }
+            else if (record.paymentStatus == "Unpaid") {
                 record.fineAmount = calculatedFine;
                 changed = true;
             }
         }
     }
-
     return changed;
 }
-
 void calculateOverdueFine() {
     loadBorrowRecords(borrowRecords);
     loadMembers();
