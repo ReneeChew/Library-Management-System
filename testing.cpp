@@ -4989,7 +4989,7 @@ void reportingAndFineMenu() {
         cout << "3. Display Borrowing Report" << endl;
         cout << "4. Display Popular Books Report" << endl;
         cout << "5. Display Library Statistics" << endl;
-        cout << "0. Return to Main Menu" << endl;
+        cout << "0. Back" << endl;
         cout << "===========================================" << endl;
 
         choice = getValidatedChoice(0, 5);
