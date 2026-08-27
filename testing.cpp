@@ -232,7 +232,7 @@ void adminBorrowMenu(vector<Book>& books, vector<Member>& members, vector<Borrow
             pauseScreen();
             break;
         default:
-            cout << "\nInvalid choice!\n";
+            cout << "Invalid choice. Please try again." << endl;
             pauseScreen();
         }
     } while (choice != 0);
@@ -240,7 +240,7 @@ void adminBorrowMenu(vector<Book>& books, vector<Member>& members, vector<Borrow
 void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<BorrowRecord>& records) {
     clearScreen();
     cout << "\n=============================================\n";
-    cout << "          ADMIN - BORROW BOOK FOR MEMBER\n";
+    cout << "       ADMIN - BORROW BOOK FOR MEMBER\n";
     cout << "=============================================\n";
 
     // Check if system has members and books
@@ -261,7 +261,7 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     bool memberFound = false;
 
     // Display all members for reference
-    cout << "-----Member List-----" << endl;
+    cout << "Member List:" << endl;
     cout << string(50, '-') << endl;
     cout << left << setw(10) << "Member ID" << " | "
         << setw(25) << "Name" << " | "
@@ -269,7 +269,7 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     cout << string(50, '-') << endl;
 
     for (const Member& member : members) {
-        cout << left << setw(10) << member.memberID << " | "
+        cout << left << "   " << setw(7) << member.memberID << " | "
             << setw(25) << member.memberName << " | "
             << setw(15) << member.membershipStatus << endl;
     }
@@ -278,7 +278,8 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     // Get and validate member ID
     do {
         cout << "\nEnter Member ID (0 to cancel): ";
-        getline(cin, memberID);
+        cin >> memberID;
+        cin.get();
         memberID = toUpperCase(memberID);
 
         if (memberID == "0") {
@@ -306,6 +307,8 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     // Check if member is active
     if (!isMemberActive(memberID, members)) {
         cout << "\nMember account is not active. Cannot borrow books.\n";
+        cout << "\nPlease press \"Enter\" key to Continue.....";
+        cin.get();
         return;
     }
 
@@ -320,14 +323,16 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
 
     if (hasOverdue) {
         cout << "\nMember has overdue books. Please return them before borrowing new books.\n";
+        cout << "\nPlease press \"Enter\" key to Continue.....";
+        cin.get();
         return;
     }
     clearScreen();
 
     // Display available books
-    cout << "=================================" << endl;
-    cout << "         Available Books" << endl;
-    cout << "=================================" << endl;
+    cout << "\n=============================================" << endl;
+    cout << "              Available Books" << endl;
+    cout << "=============================================" << endl;
     cout << string(86, '-') << endl;
     cout << left << setw(10) << "Book ID" << " | "
         << setw(35) << "Title" << " | "
@@ -339,10 +344,10 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     for (const Book& book : books) {
         if (book.availableCopies > 0) {
             hasAvailableBooks = true;
-            cout << left << setw(10) << book.bookID << " | "
+            cout << "   " << left << setw(7) << book.bookID << " | "
                 << setw(35) << book.bookTitle << " | "
                 << setw(20) << book.author << " | "
-                << setw(10) << book.availableCopies << endl;
+                << "    " << setw(10) << book.availableCopies << endl;
         }
     }
 
@@ -408,16 +413,16 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     newRecord.paymentStatus = "N/A";
 
     // Display confirmation
-    cout << "\n=============================================\n";
-    cout << "           BORROW CONFIRMATION\n";
-    cout << "=============================================\n";
+    cout << "\n---------------------------------------------\n";
+    cout << "           Borrow Confirmation\n";
+    cout << "---------------------------------------------\n";
     cout << "Member ID   : " << newRecord.memberID << endl;
     cout << "Member Name : " << getMemberName(memberID, members) << endl;
     cout << "Book ID     : " << newRecord.bookID << endl;
     cout << "Book Title  : " << getBookTitle(newRecord.bookID, books) << endl;
     cout << "Borrow Date : " << newRecord.borrowDate << endl;
     cout << "Due Date    : " << newRecord.dueDate << endl;
-    cout << "=============================================\n";
+    cout << "---------------------------------------------\n";
 
     string confirm;
 
@@ -438,22 +443,21 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
 
             saveBooksToFile(books);
 
-            cout << "\n=============================================\n";
-            cout << "         BOOK BORROWED SUCCESSFULLY!\n";
-            cout << "=============================================\n";
+            cout << "Book Borrowed Successfully!\n";
+            cout << "---------------------------------------------\n";
             cout << "Record ID   : " << newRecord.recordID << endl;
             cout << "Due Date    : " << newRecord.dueDate << endl;
             cout << "Please remind member to return on time.\n";
-            cout << "=============================================\n";
+            cout << "---------------------------------------------\n";
 
-            cout << "Please press \"Enter\" key back to Borrow Menu";
+            cout << "\nPlease press \"Enter\" key to continue";
             cin.get();
 
             break;
         }
         else if (confirm == "n" || confirm == "N") {
-            cout << "\nBorrow operation cancelled." << endl;
-            cout << "Please press \"Enter\" key back to Borrow Menu";
+            cout << "\nBorrow cancelled." << endl;
+            cout << "\nPlease press \"Enter\" key to continue";
             cin.get();
 
             clearScreen();
@@ -468,7 +472,7 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
 void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<BorrowRecord>& records) {
     clearScreen();
     cout << "\n=============================================\n";
-    cout << "          ADMIN - PROCESS BOOK RETURN\n";
+    cout << "        ADMIN - PROCESS BOOK RETURN\n";
     cout << "=============================================\n";
 
     loadBorrowRecords(records);
@@ -488,7 +492,7 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     }
 
     // Display active borrow records
-    cout << "\n--- CURRENTLY BORROWED BOOKS ---\n";
+    cout << "Currently borrowed books:";
     displayBorrowRecordTable(activeRecords, books);
 
     string recordID;
@@ -530,9 +534,9 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
             int daysLate = daysBetweenDates(record.dueDate, returnDate);
 
             // Display return details
-            cout << "\n=============================================\n";
-            cout << "           RETURN DETAILS\n";
-            cout << "=============================================\n";
+            cout << "\n---------------------------------------------\n";
+            cout << "              Return Details\n";
+            cout << "---------------------------------------------\n";
             cout << "Book Title  : " << getBookTitle(record.bookID, books) << endl;
             cout << "Member Name : " << getMemberName(record.memberID, members) << endl;
             cout << "Borrow Date : " << record.borrowDate << endl;
@@ -555,7 +559,7 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
             else {
                 cout << "\nBook returned on time.\n";
             }
-            cout << "=============================================\n";
+            cout << "---------------------------------------------\n";
 
             string confirm;
 
@@ -579,9 +583,8 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
 
                     saveBooksToFile(books);
 
-                    cout << "\n=============================================" << endl;
-                    cout << "         BOOK RETURNED SUCCESSFULLY!" << endl;
-                    cout << "=============================================" << endl;
+                    cout << "Book Returned Successfully!" << endl;
+                    cout << "---------------------------------------------\n";
                     cout << "Record ID   : " << record.recordID << endl;
                     cout << "Return Date : " << returnDate << endl;
 
@@ -596,17 +599,17 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
                             << endl;
                     }
 
-                    cout << "=============================================" << endl;
+                    cout << "---------------------------------------------\n";
 
-                    cout << "Please press \"Enter\" key back to Borrow Menu";
+                    cout << "\nPlease press \"Enter\" key to Continue.....";
                     cin.get();
 
                     break;
                 }
                 else if (confirm == "n" || confirm == "N") {
 
-                    cout << "\nReturn operation cancelled." << endl;
-                    cout << "Please press \"Enter\" key back to Borrow Menu";
+                    cout << "\nReturn cancelled." << endl;
+                    cout << "\nPlease press \"Enter\" key  to Continue.....";
 
                     cin.get();
                     clearScreen();
@@ -625,7 +628,7 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
 void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowRecord>& records) {
     clearScreen();
     cout << "\n=============================================\n";
-    cout << "          ADMIN - PROCESS BOOK RENEWAL\n";
+    cout << "        ADMIN - PROCESS BOOK RENEWAL\n";
     cout << "=============================================\n";
 
     loadBorrowRecords(records);
@@ -641,7 +644,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
 
     if (renewableRecords.empty()) {
         cout << "\nNo books are eligible for renewal.\n";
-        cout << "Books must be currently borrowed and not exceed maximum renewals.\n";
+        cout << "\nBooks must be currently borrowed and not exceed maximum renewals.\n";
         cin.get();
         return;
     }
@@ -690,15 +693,15 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
 
             string newDueDate = calculateDueDate(LOAN_PERIOD_DAYS);
 
-            cout << "\n=============================================\n";
-            cout << "           RENEW CONFIRMATION\n";
-            cout << "=============================================\n";
+            cout << "\n---------------------------------------------\n";
+            cout << "           Renew Confirmation\n";
+            cout << "---------------------------------------------\n";
             cout << "Book Title  : " << getBookTitle(record.bookID, books) << endl;
             cout << "Member Name : " << getMemberName(record.memberID, members) << endl;
             cout << "Current Due : " << record.dueDate << endl;
             cout << "New Due Date: " << newDueDate << endl;
             cout << "Renewal #   : " << (record.renewCount + 1) << " of " << MAX_RENEW_COUNT << endl;
-            cout << "=============================================\n";
+            cout << "---------------------------------------------\n";
 
             string confirm;
 
@@ -713,17 +716,16 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
 
                     saveBorrowRecords(records);
 
-                    cout << "\n=============================================" << endl;
-                    cout << "         BOOK RENEWED SUCCESSFULLY!" << endl;
-                    cout << "=============================================" << endl;
+                    cout << "Book Renewed Successfully!" << endl;
+                    cout << "---------------------------------------------\n";
                     cout << "New Due Date        : " << newDueDate << endl;
                     cout << "Renewals Used       : " << record.renewCount
                         << " of " << MAX_RENEW_COUNT << endl;
                     cout << "Renewals Remaining  : "
                         << (MAX_RENEW_COUNT - record.renewCount) << endl;
-                    cout << "=============================================" << endl;
+                    cout << "---------------------------------------------\n";
 
-                    cout << "Please press \"Enter\" key back to Borrow Menu";
+                    cout << "\nPlease press \"Enter\" key back to Continue.....";
                     cin.get();
 
                     break;
@@ -731,7 +733,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
                 else if (confirm == "n" || confirm == "N") {
 
                     cout << "\nRenewal operation cancelled." << endl;
-                    cout << "Please press \"Enter\" key back to Borrow Menu";
+                    cout << "\nPlease press \"Enter\" key back to Continue.....";
 
                     cin.get();
                     clearScreen();
@@ -781,13 +783,13 @@ void viewAllBorrowRecords(const vector<BorrowRecord>& borrowRecords, const vecto
         }
 
         // Display statistics
-        cout << "\n--- STATISTICS ---\n";
-        cout << "=======================\n";
-        cout << "Total Records     : " << borrowRecords.size() << endl;
-        cout << "Currently Borrowed: " << totalBorrowed << endl;
-        cout << "Returned          : " << totalReturned << endl;
-        cout << "Overdue           : " << totalOverdue << endl;
-        cout << "=======================\n\n";
+        cout << "\n            STATISTICS\n";
+        cout << "  --------------------------\n";
+        cout << " | Total Records      : " << borrowRecords.size() << "   |" << endl;
+        cout << " | Currently Borrowed : " << totalBorrowed << "   |" << endl;
+        cout << " | Returned           : " << totalReturned << "   |" << endl;
+        cout << " | Overdue            : " << totalOverdue << "   |" << endl;
+        cout << "  --------------------------\n\n";
 
         // Display all records in a table
         cout << string(145, '-') << endl;
@@ -843,8 +845,6 @@ void viewOverdueBooks(const vector<Book>& books, const vector<Member>& members, 
         return;
     }
 
-    cout << "\nTotal overdue books: " << overdueRecords.size() << "\n\n";
-
     cout << string(130, '-') << endl;
     cout << left
         << setw(10) << "Record ID" << " | "
@@ -870,6 +870,7 @@ void viewOverdueBooks(const vector<Book>& books, const vector<Member>& members, 
     }
     cout << string(130, '-') << endl;
 
+    cout << "Total overdue books: " << overdueRecords.size() << endl;
     cout << "\nNote: Use \"Reporting & Fine Management\" to calculate and collect fines.\n";
 }
 void checkAvailability(const vector<Book>& books) {
@@ -884,7 +885,7 @@ void checkAvailability(const vector<Book>& books) {
         return;
     }
 
-    cout << "\n--- BOOK AVAILABILITY ---\n";
+    cout << "Book Availability:\n";
     cout << string(115, '-') << endl;
     cout << left
         << setw(10) << "Book ID" << " | "
@@ -932,7 +933,7 @@ void checkAvailability(const vector<Book>& books) {
             transform(searchLower.begin(), searchLower.end(), searchLower.begin(), ::tolower);
 
             bool found = false;
-            cout << "\n--- SEARCH RESULTS ---\n";
+            cout << "\nSearch Result: \n";
             cout << left
                 << setw(10) << "Book ID"
                 << setw(35) << "Title"
@@ -1021,7 +1022,7 @@ void memberBorrowMenu(const string& memberID, vector<Book>& books, vector<Borrow
         case 0:
             return;
         default:
-            cout << "\nInvalid choice!\n";
+            cout << "Invalid choice. Please try again." << endl;
             pauseScreen();
         }
     } while (choice != 0);
@@ -1921,7 +1922,7 @@ void adminMenu()
             cout << "\nLogging out...\n";
             return;
         default:
-            cout << "\nInvalid choice. Please enter 1-5.\n";
+            cout << "Invalid choice. Please try again." << endl;
             pauseScreen();
         }
     }
@@ -1936,7 +1937,7 @@ void memberManagement()
         loadMembers();
 
         cout << "\n=============================================\n";
-        cout << "           MEMBER MANAGEMENT\n";
+        cout << "              MEMBER MANAGEMENT\n";
         cout << "=============================================\n";
         cout << "1. Add Member\n";
         cout << "2. Display All Members\n";
@@ -1978,7 +1979,7 @@ void memberManagement()
             break;
 
         default:
-            cout << "\nInvalid choice. Please enter 1-6.\n";
+            cout << "Invalid choice. Please try again." << endl;
             pauseScreen();
         }
     }
@@ -2099,9 +2100,9 @@ void addMember()
 void displayMembers()
 {
     clearScreen();
-    cout << "\n==========================================================\n";
-    cout << "                    ALL MEMBERS\n";
-    cout << "==========================================================\n";
+    cout << "\n=============================================\n";
+    cout << "                ALL MEMBERS\n";
+    cout << "=============================================\n";
     cout << "----------------------------------------------------------------------------------------------------------------\n";
     if (members.empty())
     {
@@ -2380,7 +2381,7 @@ void deleteMember()
 
         if (searchID == "0")
         {
-            cout << "\nDelete cancelled.\n";
+            cout << "\nDeletion cancelled.\n";
             return;
         }
 
@@ -2414,6 +2415,8 @@ void deleteMember()
                     }
                     else if (confirmation == "n" || confirmation == "N") {
                         cout << "\nDelete cancelled.\n";
+                        cout << "\nPlease press \"Enter\" key to Continue.....";
+                        cin.get();
                         break;
                     }
                     else {
@@ -2678,7 +2681,7 @@ void loadMembers() {
 
     file.close();
 
-    // cout << "Loaded " << members.size() << " member(s)." << endl;
+    //cout << "Loaded " << members.size() << " member(s)." << endl;
 }
 
 string generateMemberID() {
@@ -2931,16 +2934,16 @@ void bookMenu() {
 
     do {
         clearScreen();
-        cout << "=================================" << endl;
-        cout << "          Book Menu" << endl;
-        cout << "=================================" << endl;
+        cout << "\n=============================================" << endl;
+        cout << "                 BOOK MENU" << endl;
+        cout << "=============================================" << endl;
         cout << "1. Add New Book" << endl;
-        cout << "2. Update Book Information" << endl;
-        cout << "3. Delete Book" << endl;
-        cout << "4. Search Book" << endl;
-        cout << "5. Display All Books" << endl;
-        cout << "0. Back to Main Menu" << endl;
-        cout << "=================================" << endl;
+        cout << "2. Display All Books" << endl;
+        cout << "3. Search Book" << endl;
+        cout << "4. Update Book Information" << endl;
+        cout << "5. Delete Book" << endl;
+        cout << "0. Back" << endl;
+        cout << "=============================================" << endl;
         choice = getValidatedChoice(0, 5);
 
         // Clear input buffer after reading choice
@@ -2951,16 +2954,16 @@ void bookMenu() {
             addBook(books);
             break;
         case 2:
-            updateBook(books);
+            displayAllBook(books);
             break;
         case 3:
-            deleteBook(books);
-            break;
-        case 4:
             searchBook(books);
             break;
+        case 4:
+            updateBook(books);
+            break;
         case 5:
-            displayAllBook(books);
+            deleteBook(books);
             break;
         case 0:
             cout << "Returning back to Main Menu..." << endl;
@@ -2978,9 +2981,9 @@ void addBook(vector<Book>& books) {
     string confirm;
 
     clearScreen();
-    cout << "=================================" << endl;
-    cout << "           Add Book" << endl;
-    cout << "=================================" << endl;
+    cout << "\n=============================================" << endl;
+    cout << "                 ADD BOOK" << endl;
+    cout << "=============================================" << endl;
     newBook.bookID = generateBookID(books);
     cout << "Generated Book ID: " << newBook.bookID << endl;
 
@@ -3115,13 +3118,14 @@ void addBook(vector<Book>& books) {
     validInput = false;
 
     do {
-        cout << "\nSelect Category (0 to return): " << endl;
+        cout << "\nSelect Category: " << endl;
         cout << "1. Fiction          2. Non-Fiction" << endl;
         cout << "3. Science Fiction  4. Fantasy" << endl;
         cout << "5. Romance          6. Mystery" << endl;
         cout << "7. Horror           8. Biography" << endl;
         cout << "9. History          10. Children's" << endl;
         cout << "11. Other (Enter manually)" << endl;
+        cout << "0. Back" << endl;
         cout << "Enter your choice (0-11): ";
 
         string categoryChoice;
@@ -3196,7 +3200,7 @@ void addBook(vector<Book>& books) {
                 } while (!validInput);
                 break;
             default:
-                cout << "Invalid choice! Please enter a number between 1 and 11" << endl;
+                cout << "Invalid choice. Please try again." << endl;
             }
         }
     } while (!validInput);
@@ -3231,10 +3235,9 @@ void addBook(vector<Book>& books) {
         }
     } while (!validInput);
 
-    clearScreen();
-    cout << "=================================" << endl;
-    cout << "          BOOK DETAILS" << endl;
-    cout << "=================================" << endl;
+    cout << "\n-------------------------------------------" << endl;
+    cout << "              BOOK DETAILS" << endl;
+    cout << "-------------------------------------------" << endl;
     cout << "Book ID    : " << newBook.bookID << endl;
     cout << "Title      : " << newBook.bookTitle << endl;
     cout << "Author     : " << newBook.author << endl;
@@ -3242,7 +3245,7 @@ void addBook(vector<Book>& books) {
     cout << "Category   : " << newBook.category << endl;
     cout << "Quantity   : " << newBook.quantity << endl;
     cout << "Available  : " << newBook.availableCopies << endl;
-    cout << "=================================" << endl;
+    cout << "-------------------------------------------" << endl;
 
     do {
         cout << "\nDo you want to save this book? (y/n): ";
@@ -3250,17 +3253,15 @@ void addBook(vector<Book>& books) {
 
         if (confirm == "y" || confirm == "Y") {
             books.push_back(newBook);
-            cout << "\n=================================" << endl;
-            cout << "     BOOK ADDED SUCCESSFULLY!" << endl;
-            cout << "=================================" << endl;
-            cout << "Please press \"Enter\" key back to Book Menu";
+            cout << "Book Added Succefully!" << endl;
+            cout << "\nPlease press \"Enter\" key to Continue.....";
 
             cin.get();
             break;
         }
         else if (confirm == "n" || confirm == "N") {
             cout << "\nBook addition cancelled." << endl;
-            cout << "Please press \"Enter\" key back to Book Menu";
+            cout << "\nPlease press \"Enter\" key to Continue.....";
 
             cin.get();
             clearScreen();
@@ -3282,7 +3283,7 @@ void updateBook(vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
         cout << "\n--- No books in the system to update. ---" << endl;
-        cout << "\nPlease press \"Enter\" key back to Book Menu";
+        cout << "\nPlease press \"Enter\" key to Continue.....";
         cin.get();
         return;
     }
@@ -3293,9 +3294,9 @@ void updateBook(vector<Book>& books) {
         }
     );
 
-    cout << "=================================" << endl;
-    cout << "          Update Book" << endl;
-    cout << "=================================" << endl;
+    cout << "\n=============================================" << endl;
+    cout << "                UPDATE BOOK" << endl;
+    cout << "=============================================" << endl;
 
     cout << left
         << string(114, '-') << endl
@@ -3366,8 +3367,8 @@ void updateBook(vector<Book>& books) {
     Book& book = books[index];
 
     clearScreen();
-    cout << "Original Book Information:" << endl;
-    cout << string(30, '-') << endl;
+    cout << "\nOriginal Book Information:" << endl;
+    cout << "---------------------------------------------" << endl;
     cout << "Book ID   : " << book.bookID << endl;
     cout << "Title     : " << book.bookTitle << endl;
     cout << "Author    : " << book.author << endl;
@@ -3375,7 +3376,7 @@ void updateBook(vector<Book>& books) {
     cout << "Category  : " << book.category << endl;
     cout << "Quantity  : " << book.quantity << endl;
     cout << "Available : " << book.availableCopies << endl;
-    cout << string(30, '-') << endl;
+    cout << "---------------------------------------------" << endl;
 
     Book updatedBook = book;
     bool hasChanges = false;
@@ -3402,8 +3403,8 @@ void updateBook(vector<Book>& books) {
                 if (updatedBook.bookTitle == "0") {
 
                     clearScreen();
-                    cout << "Original Book Information:" << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "\nOriginal Book Information:" << endl;
+                    cout << "---------------------------------------------" << endl;
                     cout << "Book ID   : " << book.bookID << endl;
                     cout << "Title     : " << book.bookTitle << endl;
                     cout << "Author    : " << book.author << endl;
@@ -3411,7 +3412,7 @@ void updateBook(vector<Book>& books) {
                     cout << "Category  : " << book.category << endl;
                     cout << "Quantity  : " << book.quantity << endl;
                     cout << "Available : " << book.availableCopies << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "---------------------------------------------" << endl;
 
                     updatedBook = book;
                     validInput = true;  //  exit the loop
@@ -3471,8 +3472,8 @@ void updateBook(vector<Book>& books) {
 
                 if (updatedBook.author == "0") {
                     clearScreen();
-                    cout << "Original Book Information:" << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "\nOriginal Book Information:" << endl;
+                    cout << "---------------------------------------------" << endl;
                     cout << "Book ID   : " << book.bookID << endl;
                     cout << "Title     : " << book.bookTitle << endl;
                     cout << "Author    : " << book.author << endl;
@@ -3480,7 +3481,7 @@ void updateBook(vector<Book>& books) {
                     cout << "Category  : " << book.category << endl;
                     cout << "Quantity  : " << book.quantity << endl;
                     cout << "Available : " << book.availableCopies << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "---------------------------------------------" << endl;
 
                     updatedBook.author = book.author;
                     validInput = true;
@@ -3520,8 +3521,8 @@ void updateBook(vector<Book>& books) {
 
                 if (updatedBook.isbn == "0") {
                     clearScreen();
-                    cout << "Original Book Information:" << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "\nOriginal Book Information:" << endl;
+                    cout << "---------------------------------------------" << endl;
                     cout << "Book ID   : " << book.bookID << endl;
                     cout << "Title     : " << book.bookTitle << endl;
                     cout << "Author    : " << book.author << endl;
@@ -3529,7 +3530,7 @@ void updateBook(vector<Book>& books) {
                     cout << "Category  : " << book.category << endl;
                     cout << "Quantity  : " << book.quantity << endl;
                     cout << "Available : " << book.availableCopies << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "---------------------------------------------" << endl;
 
                     updatedBook.isbn = book.isbn;
                     validInput = true;
@@ -3592,13 +3593,14 @@ void updateBook(vector<Book>& books) {
 
         case 4:
             do {
-                cout << "\nSelect Category (0 to return): " << endl;
+                cout << "\nSelect Category: " << endl;
                 cout << "1. Fiction          2. Non-Fiction" << endl;
                 cout << "3. Science Fiction  4. Fantasy" << endl;
                 cout << "5. Romance          6. Mystery" << endl;
                 cout << "7. Horror           8. Biography" << endl;
                 cout << "9. History          10. Children's" << endl;
                 cout << "11. Other (Enter manually)" << endl;
+                cout << "0. Back" << endl;
                 cout << "Enter your choice (0-11): ";
 
                 string categoryChoice;
@@ -3606,8 +3608,8 @@ void updateBook(vector<Book>& books) {
 
                 if (categoryChoice == "0") {
                     clearScreen();
-                    cout << "Original Book Information:" << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "\nOriginal Book Information:" << endl;
+                    cout << "---------------------------------------------" << endl;
                     cout << "Book ID   : " << book.bookID << endl;
                     cout << "Title     : " << book.bookTitle << endl;
                     cout << "Author    : " << book.author << endl;
@@ -3615,7 +3617,7 @@ void updateBook(vector<Book>& books) {
                     cout << "Category  : " << book.category << endl;
                     cout << "Quantity  : " << book.quantity << endl;
                     cout << "Available : " << book.availableCopies << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "---------------------------------------------" << endl;
 
                     updatedBook.category = book.category;
                     validInput = true;
@@ -3674,7 +3676,7 @@ void updateBook(vector<Book>& books) {
                         } while (true);
                         break;
                     default:
-                        cout << "Please enter a number between 0 and 11" << endl;
+                        cout << "Invalid choice. Please try again." << endl;
                         continue;
                     }
 
@@ -3698,8 +3700,8 @@ void updateBook(vector<Book>& books) {
 
                 if (input == "0") {
                     clearScreen();
-                    cout << "Original Book Information:" << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "\nOriginal Book Information:" << endl;
+                    cout << "---------------------------------------------" << endl;
                     cout << "Book ID   : " << book.bookID << endl;
                     cout << "Title     : " << book.bookTitle << endl;
                     cout << "Author    : " << book.author << endl;
@@ -3707,7 +3709,7 @@ void updateBook(vector<Book>& books) {
                     cout << "Category  : " << book.category << endl;
                     cout << "Quantity  : " << book.quantity << endl;
                     cout << "Available : " << book.availableCopies << endl;
-                    cout << string(30, '-') << endl;
+                    cout << "---------------------------------------------" << endl;
                     break;
                 }
                 if (!isValidPositiveNumber(input)) {
@@ -3746,13 +3748,13 @@ void updateBook(vector<Book>& books) {
         case 6:
             if (!hasChanges) {
                 cout << "\nNo changes made to save." << endl;
-                cout << "\nPlease press \"Enter\" key back to Book Menu";
+                cout << "\nPlease press \"Enter\" key to Continue.....";
                 cin.get();
             }
             else {
                 clearScreen();
-                cout << "Updated Book Information:" << endl;
-                cout << string(30, '-') << endl;
+                cout << "\nUpdated Book Information:" << endl;
+                cout << "---------------------------------------------" << endl;
                 cout << "Book ID   : " << updatedBook.bookID << endl;
                 cout << "Title     : " << updatedBook.bookTitle << endl;
                 cout << "Author    : " << updatedBook.author << endl;
@@ -3760,7 +3762,7 @@ void updateBook(vector<Book>& books) {
                 cout << "Category  : " << updatedBook.category << endl;
                 cout << "Quantity  : " << updatedBook.quantity << endl;
                 cout << "Available : " << updatedBook.availableCopies << endl;
-                cout << string(30, '-') << endl;
+                cout << "---------------------------------------------" << endl;
 
                 do {
                     cout << "\nDo you want to save these changes? (y/n): ";
@@ -3769,19 +3771,15 @@ void updateBook(vector<Book>& books) {
                     if (confirm == "y" || confirm == "Y") {
                         book = updatedBook;
                         saveBooksToFile(books);
-                        cout << "\n=================================" << endl;
-                        cout << "    BOOK UPDATED SUCCESSFULLY!" << endl;
-                        cout << "=================================" << endl;
-                        cout << "\nPlease press \"Enter\" key back to Book Menu";
+                        cout << "\nBook Updated Successfully!" << endl;
+                        cout << "\nPlease press \"Enter\" key to Continue";
 
                         cin.get();
                         return;
                     }
                     else if (confirm == "n" || confirm == "N") {
-                        cout << "\n=================================" << endl;
-                        cout << "         BOOK CANCELLED" << endl;
-                        cout << "=================================" << endl;
-                        cout << "\nPlease press \"Enter\" key back to Book Menu";
+                        cout << "Book Update cancelled." << endl;
+                        cout << "\nPlease press \"Enter\" key to Continue";
 
                         cin.get();
                         return;
@@ -3795,13 +3793,13 @@ void updateBook(vector<Book>& books) {
 
         case 0:
             cout << "\nUpdate cancelled." << endl;
-            cout << "\nPlease press \"Enter\" key back to Book Menu";
+            cout << "\nPlease press \"Enter\" key to Continue";
 
             cin.get();
             return;
 
         default:
-            cout << "Invalid choice!" << endl;
+            cout << "Invalid choice. Please try again." << endl;
         }
 
     } while (choice != 6 && choice != 0);
@@ -3826,9 +3824,9 @@ void deleteBook(vector<Book>& books) {
         }
     );
 
-    cout << "=================================" << endl;
-    cout << "          Delete Book" << endl;
-    cout << "=================================" << endl;
+    cout << "\n=============================================" << endl;
+    cout << "                DELETE BOOK" << endl;
+    cout << "=============================================" << endl;
 
     cout << left
         << string(114, '-') << endl
@@ -3856,7 +3854,7 @@ void deleteBook(vector<Book>& books) {
     cout << string(114, '-') << endl;
 
     do {
-        cout << "Enter Book ID to delete (0 to return): ";
+        cout << "\nEnter Book ID to delete (0 to return): ";
         getline(cin, bookID);
 
         if (bookID == "0") {
@@ -3899,8 +3897,8 @@ void deleteBook(vector<Book>& books) {
     }
 
     clearScreen();
-    cout << "Current Book Information To Delete:" << endl;
-    cout << string(30, '-') << endl;
+    cout << "\nCurrent Book Information To Delete:" << endl;
+    cout << "---------------------------------------------" << endl;
     cout << "Book ID:     " << books[index].bookID << endl;
     cout << "Title:       " << books[index].bookTitle << endl;
     cout << "Author:      " << books[index].author << endl;
@@ -3914,7 +3912,7 @@ void deleteBook(vector<Book>& books) {
         cout << "WARNING: " << borrowed << " copy(ies) are currently borrowed!" << endl;
         cout << "Deleting this book may cause data inconsistency." << endl;
     }
-    cout << string(30, '-') << endl;
+    cout << "---------------------------------------------" << endl;
 
     do {
         cout << "\nAre you sure you want to delete this book? (y/n): ";
@@ -3929,25 +3927,22 @@ void deleteBook(vector<Book>& books) {
             books.erase(books.begin() + index);
             saveBooksToFile(books);
 
-            cout << "\n=================================" << endl;
-            cout << "  BOOK DELETED SUCCESSFULLY!" << endl;
-            cout << "=================================" << endl;
+            cout << "\nBook Deletion Successfully!" << endl;
+            cout << "---------------------------------------------" << endl;
             cout << "Book ID  : " << deletedID << endl;
             cout << "Title    : " << deletedTitle << endl;
             cout << "Author   : " << deletedAuthor << endl;
             cout << "Category : " << deletedCategory << endl;
             cout << "This action cannot be undone." << endl;
-            cout << "=================================" << endl;
-            cout << "\nPlease press \"Enter\" key back to Book Menu";
+            cout << "---------------------------------------------" << endl;
+            cout << "\nPlease press \"Enter\" key to Continue";
 
             cin.get();
             break;
         }
         else if (confirm == "n" || confirm == "N") {
-            cout << "\n=================================" << endl;
-            cout << "        DELETION CANCELLED" << endl;
-            cout << "=================================" << endl;
-            cout << "\nPlease press \"Enter\" key back to Book Menu";
+            cout << "\nBook Deletion Cancelled." << endl;
+            cout << "\nPlease press \"Enter\" key to Continue";
 
             cin.get();
             break;
@@ -3961,7 +3956,7 @@ void searchBook(const vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
         cout << "\n--- No books in the system to search. ---" << endl;
-        cout << "\nPlease press \"Enter\" key back to Book Menu";
+        cout << "\nPlease press \"Enter\" key to Continue.....";
 
         cin.get();
         return;
@@ -3974,9 +3969,9 @@ void searchBook(const vector<Book>& books) {
 
     do {
         clearScreen();
-        cout << "=================================" << endl;
-        cout << "          Search Book" << endl;
-        cout << "=================================" << endl;
+        cout << "\n=============================================" << endl;
+        cout << "                SEARCH BOOK" << endl;
+        cout << "=============================================" << endl;
 
         cout << string(95, '-') << endl;
         cout << left
@@ -3999,7 +3994,7 @@ void searchBook(const vector<Book>& books) {
         cout << "\nSearch by:" << endl;
         cout << "1. Book ID    2. Title" << endl;
         cout << "3. Author     4. Category" << endl;
-        cout << "0. Back to Menu" << endl;
+        cout << "0. Back" << endl;
         searchChoice = getValidatedChoice(0, 4);
         cin.ignore();
 
@@ -4016,9 +4011,9 @@ void searchBook(const vector<Book>& books) {
         }
 
         clearScreen();
-        cout << "=================================" << endl;
-        cout << "         SEARCH RESULT" << endl;
-        cout << "=================================" << endl;
+        cout << "\n=============================================" << endl;
+        cout << "              SEARCH RESULT" << endl;
+        cout << "=============================================" << endl;
 
         for (int i = 0; i < books.size(); i++) {
             bool match = false;
@@ -4066,8 +4061,8 @@ void searchBook(const vector<Book>& books) {
             }
 
             if (match) {
-                cout << "\nBook found:" << endl;
-                cout << string(30, '-') << endl;
+                cout << "\nBook found!" << endl;
+                cout << "---------------------------------------------" << endl;
                 cout << "Book ID:     " << books[i].bookID << endl;
                 cout << "Title:       " << books[i].bookTitle << endl;
                 cout << "Author:      " << books[i].author << endl;
@@ -4075,7 +4070,7 @@ void searchBook(const vector<Book>& books) {
                 cout << "Category:    " << books[i].category << endl;
                 cout << "Quantity:    " << books[i].quantity << endl;
                 cout << "Available:   " << books[i].availableCopies << endl;
-                cout << string(30, '-') << endl;
+                cout << "---------------------------------------------" << endl;
                 found = true;
                 matchCount++;
             }
@@ -4114,7 +4109,7 @@ void displayAllBook(const vector<Book>& books) {
     clearScreen();
     if (books.empty()) {
         cout << "\n--- No books found in the system. ---" << endl;
-        cout << "\nPlease press \"Enter\" key back to Book Menu";
+        cout << "\nPlease press \"Enter\" key to Continue.....";
 
         cin.get();
         return;
@@ -4127,9 +4122,10 @@ void displayAllBook(const vector<Book>& books) {
             }
         );
 
-        cout << string(114, '-') << endl;
-        cout << "                    ALL BOOKS IN SYSTEM" << endl;
-        cout << "                    Total: " << books.size() << " book(s)" << endl;
+        cout << "\n=============================================" << endl;
+        cout << "                ALL BOOKS" << endl;
+        cout << "=============================================" << endl;
+        
         cout << string(114, '-') << endl;
 
         cout << left
@@ -4154,8 +4150,9 @@ void displayAllBook(const vector<Book>& books) {
             cout << setw(5) << sortedBooks[i].availableCopies << endl;
         }
         cout << string(114, '-') << endl;
+        cout << "Total Books: " << books.size() << " book(s)" << endl;
     }
-    cout << "\nPlease press \"Enter\" key back to Book Menu";
+    cout << "\nPlease press \"Enter\" key to Continue.....";
 
     cin.get();
     clearScreen();
@@ -4387,9 +4384,9 @@ void calculateOverdueFine() {
 
     while (keepGoing) {
         clearScreen();
-        cout << "\n===========================================" << endl;
-        cout << "         CALCULATE OVERDUE FINE" << endl;
-        cout << "===========================================" << endl;
+        cout << "\n=============================================\n";
+        cout << "          CALCULATE OVERDUE FINE" << endl;
+        cout << "=============================================\n";
 
         string memberID, bookID;
         bool memberValid = false;
@@ -4398,7 +4395,7 @@ void calculateOverdueFine() {
 
         // ===== Validate Member ID =====
         while (!memberValid && !cancelled) {
-            cout << "\nEnter Member ID (or '0' to exit): ";
+            cout << "Enter Member ID (or '0' to return): ";
             cin >> memberID;
 
             if (memberID == "0") {
@@ -4417,7 +4414,7 @@ void calculateOverdueFine() {
             }
 
             if (!memberExists) {
-                cout << "[ERROR] Member ID '" << memberID
+                cout << "Member ID '" << memberID
                     << "' not found. Please try again." << endl;
             }
             else {
@@ -4426,7 +4423,7 @@ void calculateOverdueFine() {
         }
 
         if (cancelled) {
-            cout << "\n[INFO] Operation cancelled." << endl;
+            cout << "\nOperation cancelled." << endl;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             pauseScreen();
             return;
@@ -4434,7 +4431,7 @@ void calculateOverdueFine() {
 
         // ===== Validate Book ID =====
         while (!bookValid && !cancelled) {
-            cout << "\nEnter Book ID (or '0' to exit): ";
+            cout << "\nEnter Book ID (or '0' to return): ";
             cin >> bookID;
 
             if (bookID == "0") {
@@ -4453,7 +4450,7 @@ void calculateOverdueFine() {
             }
 
             if (!bookExists) {
-                cout << "[ERROR] Book ID '" << bookID
+                cout << "Book ID '" << bookID
                     << "' not found. Please try again." << endl;
             }
             else {
@@ -4462,7 +4459,7 @@ void calculateOverdueFine() {
         }
 
         if (cancelled) {
-            cout << "\n[INFO] Operation cancelled." << endl;
+            cout << "\nOperation cancelled." << endl;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             pauseScreen();
             return;
@@ -4493,9 +4490,9 @@ void calculateOverdueFine() {
                         recordUpdated = true;
                     }
 
-                    cout << "\n-------------------------------------------" << endl;
-                    cout << "        OVERDUE FINE DETAILS" << endl;
-                    cout << "-------------------------------------------" << endl;
+                    cout << "\n---------------------------------------------\n";
+                    cout << "         Overdue Fine Details" << endl;
+                    cout << "---------------------------------------------\n";
                     cout << "Member ID      : " << memberID << endl;
                     cout << "Book ID        : " << bookID << endl;
                     cout << "Due Date       : " << borrowRecords[i].dueDate << endl;
@@ -4511,9 +4508,9 @@ void calculateOverdueFine() {
                 else {
                     int daysRemaining = -daysDifference;
 
-                    cout << "\n-------------------------------------------" << endl;
-                    cout << "        BOOK NOT OVERDUE" << endl;
-                    cout << "-------------------------------------------" << endl;
+                    cout << "\n---------------------------------------------\n";
+                    cout << "        Book Not Overdue" << endl;
+                    cout << "---------------------------------------------\n";
                     cout << "Member ID      : " << memberID << endl;
                     cout << "Book ID        : " << bookID << endl;
                     cout << "Due Date       : " << borrowRecords[i].dueDate << endl;
@@ -4538,13 +4535,13 @@ void calculateOverdueFine() {
 
         // ===== No Record Found =====
         if (!found) {
-            cout << "\n===========================================" << endl;
-            cout << "        NO ACTIVE BORROWING RECORD" << endl;
-            cout << "===========================================" << endl;
+            cout << "\n---------------------------------------------\n";
+            cout << "        No Active Borrowing Record" << endl;
+            cout << "---------------------------------------------\n";
             cout << "Member ID      : " << memberID << endl;
             cout << "Book ID        : " << bookID << endl;
             cout << "Status         : No active borrowing found" << endl;
-            cout << "===========================================" << endl;
+            cout << "---------------------------------------------\n";
             cout << "\nPossible reasons:" << endl;
             cout << "1. This book is not currently borrowed by this member" << endl;
             cout << "2. The book has already been returned" << endl;
@@ -4554,10 +4551,10 @@ void calculateOverdueFine() {
         // ===== Save Changes =====
         if (recordUpdated) {
             saveBorrowRecords(borrowRecords);
-            cout << "\n[INFO] Records updated successfully." << endl;
+            cout << "\nRecords updated successfully." << endl;
         }
         else {
-            cout << "\n[INFO] No changes needed." << endl;
+            cout << "\nNo changes needed." << endl;
         }
 
         // ===== Continue / Return (loop, not recursion) =====
@@ -4567,7 +4564,7 @@ void calculateOverdueFine() {
         if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "[ERROR] Invalid choice." << endl;
+            cout << "Invalid choice." << endl;
             keepGoing = false;
         }
         else {
@@ -4582,18 +4579,18 @@ void calculateOverdueFine() {
 void payFine() {
     clearScreen();
 
-    cout << "\n===========================================" << endl;
+    cout << "\n=============================================\n";
     cout << "            PAY OVERDUE FINE" << endl;
-    cout << "===========================================" << endl;
+    cout << "=============================================\n";
 
     string memberID;
 
-    cout << "Enter Member ID (or '0' to exit): ";
+    cout << "Enter Member ID (or '0' to return): ";
     cin >> memberID;
     cin.ignore();
 
     if (memberID == "0") {
-        cout << "\n[INFO] Operation cancelled." << endl;
+        cout << "\nOperation cancelled." << endl;
         pauseScreen();
         return;
     }
@@ -4614,7 +4611,7 @@ void payFine() {
     bool hasUnpaid = false;
 
     cout << "\n-------------------------------------------" << endl;
-    cout << "    OUTSTANDING FINES FOR MEMBER: " << memberID << endl;
+    cout << "      Outstanding Fines for Member: " << memberID << endl;
     cout << "-------------------------------------------" << endl;
 
     cout << left
@@ -4647,7 +4644,7 @@ void payFine() {
     cout << "-------------------------------------------" << endl;
 
     if (!hasUnpaid) {
-        cout << "\n[INFO] No outstanding fines for this member." << endl;
+        cout << "\nNo outstanding fines for this member." << endl;
         pauseScreen();
         return;
     }
@@ -4659,7 +4656,7 @@ void payFine() {
     if (cin.fail()) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "\n[ERROR] Invalid payment amount." << endl;
+        cout << "\nInvalid payment amount." << endl;
         cout << "Please enter a valid number." << endl;
         pauseScreen();
         return;
@@ -4667,14 +4664,14 @@ void payFine() {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
     if (paymentAmount <= 0) {
-        cout << "[ERROR] Invalid payment amount." << endl;
+        cout << "Invalid payment amount." << endl;
         cout << "Amount must be greater than 0." << endl;
         pauseScreen();
         return;
     }
 
     if (paymentAmount > totalFine + FINE_EPSILON) {
-        cout << "[ERROR] Payment amount exceeds total fine." << endl;
+        cout << "Payment amount exceeds total fine." << endl;
         cout << "Please enter RM " << fixed << setprecision(2) << totalFine << " or less." << endl;
         pauseScreen();
         return;
@@ -4710,7 +4707,7 @@ void payFine() {
     }
 
     cout << "\n-------------------------------------------" << endl;
-    cout << "        PAYMENT SUCCESSFUL!" << endl;
+    cout << "        Payment Successfully!" << endl;
     cout << "-------------------------------------------" << endl;
     cout << "Member ID      : " << memberID << endl;
     cout << "Payment Amount : RM " << fixed << setprecision(2) << paymentAmount << endl;
@@ -4798,7 +4795,7 @@ void displayBorrowingReport() {
     }
 
     cout << "\n---------------------------------------" << endl;
-    cout << "         REPORT SUMMARY" << endl;
+    cout << "         Report Summary" << endl;
     cout << "---------------------------------------" << endl;
     cout << "Total Active Borrowings : " << activeCount << endl;
     cout << "  - Overdue Items       : " << overdueCount << endl;
@@ -4981,16 +4978,16 @@ void reportingAndFineMenu() {
 
     do {
         clearScreen();
-        cout << "\n===========================================" << endl;
-        cout << "  REPORTING & FINE MANAGEMENT" << endl;
-        cout << "===========================================" << endl;
+        cout << "\n=============================================" << endl;
+        cout << "        REPORTING & FINE MANAGEMENT" << endl;
+        cout << "=============================================" << endl;
         cout << "1. Calculate Overdue Fine" << endl;
         cout << "2. Pay Fine" << endl;
         cout << "3. Display Borrowing Report" << endl;
         cout << "4. Display Popular Books Report" << endl;
         cout << "5. Display Library Statistics" << endl;
         cout << "0. Back" << endl;
-        cout << "===========================================" << endl;
+        cout << "=============================================" << endl;
 
         choice = getValidatedChoice(0, 5);
         cin.ignore();
