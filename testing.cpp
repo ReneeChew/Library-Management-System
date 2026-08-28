@@ -3320,28 +3320,28 @@ void updateBook(vector<Book>& books) {
     cout << "=============================================" << endl;
 
     cout << left
-        << string(114, '-') << endl
+        << string(152, '-') << endl
         << setw(6) << "BookID" << " | "
-        << setw(30) << "Title" << " | "
-        << setw(25) << "Author" << " | "
+        << setw(50) << "Title" << " | "
+        << setw(40) << "Author" << " | "
         << setw(8) << "ISBN" << " | "
         << setw(15) << "Category" << " | "
-        << setw(3) << "Qty" << " | "
+        << setw(6) << "  Qty" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(114, '-') << endl;
+    cout << string(152, '-') << endl;
 
     for (int i = 0; i < books.size(); i++) {
         cout << left;
         cout << " " << setw(5) << books[i].bookID << " | ";
-        cout << setw(30) << books[i].bookTitle << " | ";
-        cout << setw(25) << books[i].author << " | ";
+        cout << setw(50) << books[i].bookTitle << " | ";
+        cout << setw(40) << books[i].author << " | ";
         cout << setw(8) << books[i].isbn << " | ";
         cout << setw(15) << books[i].category << " | ";
         cout << right;
-        cout << setw(3) << books[i].quantity << " | ";
+        cout << setw(6) << books[i].quantity << " | ";
         cout << setw(5) << books[i].availableCopies << endl;
     }
-    cout << string(114, '-') << endl;
+    cout << string(152, '-') << endl;
 
     do {
         cout << "Enter Book ID to update (0 to return): ";
@@ -3850,29 +3850,28 @@ void deleteBook(vector<Book>& books) {
     cout << "=============================================" << endl;
 
     cout << left
-        << string(114, '-') << endl
+        << string(152, '-') << endl
         << setw(6) << "BookID" << " | "
-        << setw(30) << "Title" << " | "
-        << setw(25) << "Author" << " | "
+        << setw(50) << "Title" << " | "
+        << setw(40) << "Author" << " | "
         << setw(8) << "ISBN" << " | "
         << setw(15) << "Category" << " | "
-        << setw(3) << "Qty" << " | "
+        << setw(6) << "  Qty" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(114, '-') << endl;
+    cout << string(152, '-') << endl;
 
     for (int i = 0; i < books.size(); i++) {
         cout << left;
         cout << " " << setw(5) << books[i].bookID << " | ";
-        cout << setw(30) << books[i].bookTitle << " | ";
-        cout << setw(25) << books[i].author << " | ";
+        cout << setw(50) << books[i].bookTitle << " | ";
+        cout << setw(40) << books[i].author << " | ";
         cout << setw(8) << books[i].isbn << " | ";
         cout << setw(15) << books[i].category << " | ";
         cout << right;
-        cout << setw(3) << books[i].quantity << " | ";
+        cout << setw(6) << books[i].quantity << " | ";
         cout << setw(5) << books[i].availableCopies << endl;
-
     }
-    cout << string(114, '-') << endl;
+    cout << string(152, '-') << endl;
 
     do {
         cout << "\nEnter Book ID to delete (0 to return): ";
@@ -3987,22 +3986,22 @@ void searchBook(const vector<Book>& books) {
         cout << "                SEARCH BOOK" << endl;
         cout << "=============================================" << endl;
 
-        cout << string(95, '-') << endl;
+        cout << string(122, '-') << endl;
         cout << left
             << setw(7) << " BookID" << " | "
-            << setw(30) << "Title" << " | "
-            << setw(25) << "Author" << " | "
+            << setw(50) << "Title" << " | "
+            << setw(40) << "Author" << " | "
             << setw(11) << "Category" << endl;
-        cout << string(95, '-') << endl;
+        cout << string(122, '-') << endl;
 
         for (int i = 0; i < books.size(); i++) {
             cout << left;
             cout << "  " << setw(5) << books[i].bookID << " | ";
-            cout << setw(30) << books[i].bookTitle << " | ";
-            cout << setw(25) << books[i].author << " | ";
+            cout << setw(50) << books[i].bookTitle << " | ";
+            cout << setw(40) << books[i].author << " | ";
             cout << setw(11) << books[i].category << endl;
         }
-        cout << string(95, '-') << endl;
+        cout << string(122, '-') << endl;
 
         cout << "\nSearch by:" << endl;
         cout << "1. Book ID    2. Title" << endl;
@@ -4139,30 +4138,30 @@ void displayAllBook(const vector<Book>& books) {
         cout << "                ALL BOOKS" << endl;
         cout << "=============================================" << endl;
 
-        cout << string(114, '-') << endl;
+        cout << string(152, '-') << endl;
 
         cout << left
             << setw(6) << "BookID" << " | "
-            << setw(30) << "Title" << " | "
-            << setw(25) << "Author" << " | "
+            << setw(50) << "Title" << " | "
+            << setw(40) << "Author" << " | "
             << setw(8) << "ISBN" << " | "
             << setw(15) << "Category" << " | "
-            << setw(3) << "Qty" << " | "
+            << setw(6) << "  Qty" << " | "
             << setw(10) << "Available" << endl;
-        cout << string(114, '-') << endl;
+        cout << string(152, '-') << endl;
 
         for (int i = 0; i < sortedBooks.size(); i++) {
             cout << left;
             cout << " " << setw(5) << sortedBooks[i].bookID << " | ";
-            cout << setw(30) << sortedBooks[i].bookTitle << " | ";
-            cout << setw(25) << sortedBooks[i].author << " | ";
+            cout << setw(50) << sortedBooks[i].bookTitle << " | ";
+            cout << setw(40) << sortedBooks[i].author << " | ";
             cout << setw(8) << sortedBooks[i].isbn << " | ";
             cout << setw(15) << sortedBooks[i].category << " | ";
             cout << right;
-            cout << setw(3) << sortedBooks[i].quantity << " | ";
+            cout << setw(6) << sortedBooks[i].quantity << " | ";
             cout << setw(5) << sortedBooks[i].availableCopies << endl;
         }
-        cout << string(114, '-') << endl;
+        cout << string(152, '-') << endl;
         cout << "Total Books: " << books.size() << " book(s)" << endl;
     }
     cout << "\nPlease press \"Enter\" key to Continue.....";
