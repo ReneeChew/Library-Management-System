@@ -3064,7 +3064,7 @@ void addBook(vector<Book>& books) {
         else {
             bool validCharacters = true;
             for (char c : newBook.author) {
-                if (!isalpha(c) && c != ' ' && c != '.' && c != '\'' && c != '-') {
+                if (!isalpha(c) && c != ' ' && c != '.' && c != '\'' && c != '-' && c != '/' && c != ',') {
                     validCharacters = false;
                     break;
                 }
