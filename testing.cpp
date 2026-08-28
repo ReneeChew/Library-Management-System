@@ -1519,7 +1519,7 @@ void viewMyBorrowHistory(const string& memberID, const vector<BorrowRecord>& rec
         cout << setw(35) << getBookTitle(myRecords[i].bookID, books) << " | ";
         cout << setw(12) << myRecords[i].borrowDate << " | ";
         cout << setw(12) << myRecords[i].dueDate << " | ";
-        cout << setw(12) << (myRecords[i].returnDate.empty() ? "-" : myRecords[i].returnDate)<< " | ";
+        cout << setw(12) << (myRecords[i].returnDate.empty() ? "-" : myRecords[i].returnDate) << " | ";
         cout << setw(12) << myRecords[i].status << " | ";
 
         cout << right << setw(5) << myRecords[i].renewCount << endl;
@@ -3949,13 +3949,6 @@ void deleteBook(vector<Book>& books) {
             saveBooksToFile(books);
 
             cout << "\nBook Deletion Successfully!" << endl;
-            cout << "---------------------------------------------" << endl;
-            cout << "Book ID  : " << deletedID << endl;
-            cout << "Title    : " << deletedTitle << endl;
-            cout << "Author   : " << deletedAuthor << endl;
-            cout << "Category : " << deletedCategory << endl;
-            cout << "This action cannot be undone." << endl;
-            cout << "---------------------------------------------" << endl;
             cout << "\nPlease press \"Enter\" key to Continue";
 
             cin.get();
@@ -3996,7 +3989,7 @@ void searchBook(const vector<Book>& books) {
 
         cout << string(95, '-') << endl;
         cout << left
-            << setw(7) << "    BookID" << " | "
+            << setw(7) << " BookID" << " | "
             << setw(30) << "Title" << " | "
             << setw(25) << "Author" << " | "
             << setw(11) << "Category" << endl;
@@ -4004,8 +3997,7 @@ void searchBook(const vector<Book>& books) {
 
         for (int i = 0; i < books.size(); i++) {
             cout << left;
-            cout << "[" << (i + 1) << "]  ";
-            cout << setw(5) << books[i].bookID << " | ";
+            cout << "  " << setw(5) << books[i].bookID << " | ";
             cout << setw(30) << books[i].bookTitle << " | ";
             cout << setw(25) << books[i].author << " | ";
             cout << setw(11) << books[i].category << endl;
