@@ -735,7 +735,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
 
                     saveBorrowRecords(records);
 
-                    cout << "\nBook Renewed Successfully!" << endl;
+                    cout << "\nBook Renewed Successfully!\n";
                     cout << "---------------------------------------------\n";
                     cout << "New Due Date        : " << newDueDate << endl;
                     cout << "Renewals Used       : " << record.renewCount
@@ -1213,8 +1213,7 @@ void memberBorrowBook(const string& memberID, vector<Book>& books, vector<Borrow
 
             saveBooksToFile(books);
 
-            cout << "\n---------------------------------------------\n";
-            cout << "         Book Borrowed Successfully!\n";
+            cout << "\nBook Borrowed Successfully!\n";
             cout << "---------------------------------------------\n";
             cout << "Due Date    : " << newRecord.dueDate << endl;
             cout << "Please return on time to avoid overdue status.\n";
@@ -1344,8 +1343,7 @@ void memberReturnBook(const string& memberID, vector<Book>& books, vector<Borrow
 
                     saveBooksToFile(books);
 
-                    cout << "\n---------------------------------------------\n";
-                    cout << "         Book Returned Successfully!\n";
+                    cout << "\nBook Returned Successfully!\n";
                     cout << "---------------------------------------------\n";
                     cout << "Thank you for returning the book.\n";
 
@@ -1455,8 +1453,7 @@ void memberRenewBook(const string& memberID, vector<Book>& books, vector<BorrowR
 
                     saveBorrowRecords(records);
 
-                    cout << "\n---------------------------------------------\n";
-                    cout << "          Book Renewed Successfully!\n";
+                    cout << "\nBook Renewed Successfully!\n";
                     cout << "---------------------------------------------\n";
                     cout << "New Due Date: " << newDueDate << endl;
                     cout << "Renewals Used : " << record.renewCount << " of " << MAX_RENEW_COUNT << endl;
