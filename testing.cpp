@@ -4588,6 +4588,9 @@ void calculateOverdueFine() {
 void payFine() {
     clearScreen();
 
+    loadMembers();
+    loadBorrowRecords(borrowRecords);
+
     cout << "\n=============================================\n";
     cout << "              PAY OVERDUE FINE" << endl;
     cout << "=============================================\n";
@@ -4606,6 +4609,38 @@ void payFine() {
 
     memberID = toUpperCase(memberID);
 
+    bool memberExists = false;
+    string memberName = "Unknown";
+    for (const auto& member : members) {
+        if (member.memberID == memberID) {
+            memberExists = true;
+            memberName = member.memberName;
+            break;
+        }
+    }
+
+    if (!memberExists) {
+        cout << "\nMember ID '" << memberID << "' not found." << endl;
+        cout << "Please enter a valid Member ID." << endl;
+        pauseScreen();
+        return;
+    }
+
+    bool isActive = false;
+    for (const auto& member : members) {
+        if (member.memberID == memberID && member.membershipStatus == "Active") {
+            isActive = true;
+            break;
+        }
+    }
+
+    if (!isActive) {
+        cout << "\nMember account is not active." << endl;
+        cout << "Please contact the administrator." << endl;
+        pauseScreen();
+        return;
+    }
+
     string today = getCurrentDate();
     for (auto& record : borrowRecords) {
         if (record.memberID == memberID &&
@@ -4620,7 +4655,7 @@ void payFine() {
     bool hasUnpaid = false;
 
     cout << "\n-------------------------------------------" << endl;
-    cout << "       Outstanding Fines for Member: " << memberID << endl;
+    cout << "       Outstanding Fines for: " << memberName << " (" << memberID << ")" << endl;
     cout << "-------------------------------------------" << endl;
 
     cout << left
@@ -4654,6 +4689,17 @@ void payFine() {
 
     if (!hasUnpaid) {
         cout << "\nNo outstanding fines for this member." << endl;
+        pauseScreen();
+        return;
+    }
+
+    cout << "\nDo you want to make a payment? (y/n): ";
+    char confirm;
+    cin >> confirm;
+    cin.ignore();
+
+    if (toupper(confirm) != 'Y') {
+        cout << "\nPayment cancelled." << endl;
         pauseScreen();
         return;
     }
@@ -4719,6 +4765,7 @@ void payFine() {
     cout << "           Payment Successfully!" << endl;
     cout << "-------------------------------------------" << endl;
     cout << "Member ID      : " << memberID << endl;
+    cout << "Member Name    : " << memberName << endl;
     cout << "Payment Amount : RM " << fixed << setprecision(2) << paymentAmount << endl;
 
     if (remainingFine > FINE_EPSILON) {
