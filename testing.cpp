@@ -735,7 +735,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
 
                     saveBorrowRecords(records);
 
-                    cout << "Book Renewed Successfully!" << endl;
+                    cout << "\nBook Renewed Successfully!" << endl;
                     cout << "---------------------------------------------\n";
                     cout << "New Due Date        : " << newDueDate << endl;
                     cout << "Renewals Used       : " << record.renewCount
