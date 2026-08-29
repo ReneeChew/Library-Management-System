@@ -668,7 +668,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
         return;
     }
 
-    cout << "\n--- BOOKS ELIGIBLE FOR RENEWAL ---\n";
+    cout << "BOOKS ELIGIBLE FOR RENEWAL:\n";
     displayBorrowRecordTable(renewableRecords, books);
 
     string recordID;
