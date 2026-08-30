@@ -2473,7 +2473,7 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
         cout << "                MEMBER MENU\n";
         cout << "=============================================\n";
         cout << "1. My Profile\n";
-        cout << "2. Borrowing & Returning\n";
+        cout << "2. Borrowing & Returning Management\n";
         cout << "3. Reporting & Fine Management\n";
         cout << "0. Logout\n";
         cout << "=============================================\n";
@@ -2518,7 +2518,7 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
 
         case 0:
             cout << "\nLogging out...\n";
-
+            return;
 
         default:
             cout << "\nInvalid choice. Please enter 1-5.\n";
