@@ -50,7 +50,7 @@ const string BOOKS_FILE = "books.txt";
 const int LOAN_PERIOD_DAYS = 14;
 const int MAX_RENEW_COUNT = 2;
 const double FINE_RATE_PER_DAY = 1.00;
-const double FINE_EPSILON = 0.001; // tolerance for double comparisons (Rule 10)
+const double FINE_EPSILON = 0.001;
 
 // Admin Functions
 // Functions available only to administrators
@@ -142,9 +142,12 @@ int safeStoi(const string& str);
 bool isWhitespaceOnly(const string& str);
 
 //REPORTING & FINE MANAGEMENT//
+void adminReportingAndFineMenu();
+void memberReportingAndFineMenu(const string& memberID);
 void reportingAndFineMenu();
 void calculateOverdueFine();
 void payFine();
+void payFine(const string& memberID);
 void displayBorrowingReport();
 void displayPopularBooksReport();
 void displayLibraryStatistics();
@@ -1935,10 +1938,11 @@ void adminMenu()
             adminBorrowMenu(books, members, records);
             break;
         case 4:
-            reportingAndFineMenu();
+            adminReportingAndFineMenu();
             break;
         case 0:
             cout << "\nLogging out...\n";
+
             return;
         default:
             cout << "Invalid choice. Please try again." << endl;
@@ -2509,12 +2513,12 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
             break;
 
         case 3:
-            reportingAndFineMenu();
+            memberReportingAndFineMenu(memberID);
             break;
 
         case 0:
             cout << "\nLogging out...\n";
-            return;
+            
 
         default:
             cout << "\nInvalid choice. Please enter 1-5.\n";
@@ -4356,6 +4360,85 @@ bool isWhitespaceOnly(const string& str) {
 }
 
 //REPORTING & FINE MANAGEMENT//
+//Admin
+void adminReportingAndFineMenu() {
+    int choice;
+
+    do {
+        clearScreen();
+        cout << "\n=============================================" << endl;
+        cout << "      ADMIN - REPORTING & FINE MANAGEMENT" << endl;
+        cout << "=============================================" << endl;
+        cout << "1. Calculate Overdue Fine" << endl;
+        cout << "2. Pay Fine" << endl;
+        cout << "3. Display Borrowing Report" << endl;
+        cout << "4. Display Popular Books Report" << endl;
+        cout << "5. Display Library Statistics" << endl;
+        cout << "0. Back" << endl;
+        cout << "=============================================" << endl;
+
+        choice = getValidatedChoice(0, 5);
+        cin.ignore();
+
+        switch (choice) {
+        case 1:
+            calculateOverdueFine();
+            break;
+        case 2:
+            payFine();
+            break;
+        case 3:
+            displayBorrowingReport();
+            break;
+        case 4:
+            displayPopularBooksReport();
+            break;
+        case 5:
+            displayLibraryStatistics();
+            break;
+        case 0:
+            cout << "\nReturning to Admin Menu..." << endl;
+            break;
+        default:
+            cout << "Invalid choice. Please try again." << endl;
+        }
+
+    } while (choice != 0);
+}
+
+void memberReportingAndFineMenu(const string& memberID) {
+    int choice;
+
+    do {
+        clearScreen();
+        cout << "\n=============================================" << endl;
+        cout << "     MEMBER - REPORTING & FINE MANAGEMENT" << endl;
+        cout << "=============================================" << endl;
+        cout << "1. Pay My Fine" << endl;
+        cout << "2. View Popular Books Report" << endl;
+        cout << "0. Back" << endl;
+        cout << "=============================================" << endl;
+
+        choice = getValidatedChoice(0, 2);
+        cin.ignore();
+
+        switch (choice) {
+        case 1:
+            payFine(memberID);
+            break;
+        case 2:
+            displayPopularBooksReport();
+            break;
+        case 0:
+            cout << "\nReturning to Member Menu..." << endl;
+            break;
+        default:
+            cout << "Invalid choice. Please try again." << endl;
+        }
+
+    } while (choice != 0);
+}
+
 double calculateFineAmount(const string& dueDate, const string& returnDate) {
     int overdueDays = daysBetweenDates(dueDate, returnDate);
     if (overdueDays <= 0) {
@@ -4655,9 +4738,9 @@ void payFine() {
     double totalFine = 0.0;
     bool hasUnpaid = false;
 
-    cout << "\n-------------------------------------------" << endl;
-    cout << "       Outstanding Fines for: " << memberName << " (" << memberID << ")" << endl;
-    cout << "-------------------------------------------" << endl;
+    cout << "\n---------------------------------------------" << endl;
+    cout << "     Outstanding Fines for: " << memberName << " (" << memberID << ")" << endl;
+    cout << "---------------------------------------------" << endl;
 
     cout << left
         << setw(12) << "Book ID"
@@ -4665,7 +4748,7 @@ void payFine() {
         << setw(10) << "Status"
         << setw(12) << "Fine (RM)"
         << endl;
-    cout << "-------------------------------------------" << endl;
+    cout << "---------------------------------------------" << endl;
 
     for (size_t i = 0; i < borrowRecords.size(); i++) {
         if (borrowRecords[i].memberID == memberID &&
@@ -4684,9 +4767,9 @@ void payFine() {
         }
     }
 
-    cout << "-------------------------------------------" << endl;
+    cout << "---------------------------------------------" << endl;
     cout << "TOTAL OUTSTANDING FINE:           RM " << fixed << setprecision(2) << totalFine << endl;
-    cout << "-------------------------------------------" << endl;
+    cout << "---------------------------------------------" << endl;
 
     if (!hasUnpaid) {
         cout << "\nNo outstanding fines for this member." << endl;
@@ -4779,6 +4862,188 @@ void payFine() {
         cout << "Status         : All fines cleared!" << endl;
     }
     cout << "-------------------------------------------" << endl;
+
+    saveBorrowRecords(borrowRecords);
+    pauseScreen();
+}
+
+void payFine(const string& memberID) {
+    clearScreen();
+
+    loadMembers();
+    loadBorrowRecords(borrowRecords);
+
+    cout << "\n=============================================\n";
+    cout << "              PAY MY OVERDUE FINE\n";
+    cout << "=============================================\n";
+
+    bool memberExists = false;
+    string memberName = "Unknown";
+    for (const auto& member : members) {
+        if (member.memberID == memberID) {
+            memberExists = true;
+            memberName = member.memberName;
+            break;
+        }
+    }
+
+    if (!memberExists) {
+        cout << "\nMember record not found. Please contact administrator.\n";
+        pauseScreen();
+        return;
+    }
+
+    bool isActive = false;
+    for (const auto& member : members) {
+        if (member.memberID == memberID && member.membershipStatus == "Active") {
+            isActive = true;
+            break;
+        }
+    }
+
+    if (!isActive) {
+        cout << "\nYour account is not active. Please contact administrator.\n";
+        pauseScreen();
+        return;
+    }
+
+    string today = getCurrentDate();
+    for (auto& record : borrowRecords) {
+        if (record.memberID == memberID &&
+            record.status != "Returned" &&
+            (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid")) {
+            applyFineRules(record, today);
+        }
+    }
+    saveBorrowRecords(borrowRecords);
+
+    double totalFine = 0.0;
+    bool hasUnpaid = false;
+
+    cout << "\n---------------------------------------------" << endl;
+    cout << "         Your Outstanding Fines" << endl;
+    cout << "---------------------------------------------" << endl;
+
+    cout << left
+        << setw(12) << "Book ID"
+        << setw(15) << "Due Date"
+        << setw(10) << "Status"
+        << setw(12) << "Fine (RM)"
+        << endl;
+    cout << "---------------------------------------------" << endl;
+
+    for (size_t i = 0; i < borrowRecords.size(); i++) {
+        if (borrowRecords[i].memberID == memberID &&
+            borrowRecords[i].paymentStatus == "Unpaid" &&
+            borrowRecords[i].fineAmount > FINE_EPSILON) {
+
+            hasUnpaid = true;
+            totalFine += borrowRecords[i].fineAmount;
+
+            cout << left
+                << setw(12) << borrowRecords[i].bookID
+                << setw(15) << borrowRecords[i].dueDate
+                << setw(10) << borrowRecords[i].status
+                << setw(12) << fixed << setprecision(2) << borrowRecords[i].fineAmount
+                << endl;
+        }
+    }
+
+    cout << "---------------------------------------------" << endl;
+    cout << "TOTAL OUTSTANDING FINE:           RM " << fixed << setprecision(2) << totalFine << endl;
+    cout << "---------------------------------------------" << endl;
+
+    if (!hasUnpaid) {
+        cout << "\nYou have no outstanding fines. Great job!\n";
+        pauseScreen();
+        return;
+    }
+
+    cout << "\nDo you want to make a payment? (y/n): ";
+    char confirm;
+    cin >> confirm;
+    cin.ignore();
+
+    if (toupper(confirm) != 'Y') {
+        cout << "\nPayment cancelled.\n";
+        pauseScreen();
+        return;
+    }
+
+    double paymentAmount;
+    cout << "\nEnter payment amount (RM): ";
+    cin >> paymentAmount;
+
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "\nInvalid payment amount.\n";
+        cout << "Please enter a valid number.\n";
+        pauseScreen();
+        return;
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    if (paymentAmount <= 0) {
+        cout << "\nInvalid payment amount. Amount must be greater than 0.\n";
+        pauseScreen();
+        return;
+    }
+
+    if (paymentAmount > totalFine + FINE_EPSILON) {
+        cout << "\nPayment amount exceeds total fine.\n";
+        cout << "Please enter RM " << fixed << setprecision(2) << totalFine << " or less.\n";
+        pauseScreen();
+        return;
+    }
+
+    double remaining = paymentAmount;
+
+    for (size_t i = 0; i < borrowRecords.size() && remaining > FINE_EPSILON; i++) {
+        if (borrowRecords[i].memberID == memberID &&
+            borrowRecords[i].paymentStatus == "Unpaid" &&
+            borrowRecords[i].fineAmount > FINE_EPSILON) {
+
+            double currentFine = borrowRecords[i].fineAmount;
+
+            if (remaining + FINE_EPSILON >= currentFine) {
+                remaining -= currentFine;
+                borrowRecords[i].paymentStatus = "Paid";
+            }
+            else {
+                borrowRecords[i].fineAmount = currentFine - remaining;
+                remaining = 0.0;
+            }
+        }
+    }
+
+    double remainingFine = 0.0;
+    for (const auto& record : borrowRecords) {
+        if (record.memberID == memberID &&
+            record.paymentStatus == "Unpaid" &&
+            record.fineAmount > FINE_EPSILON) {
+            remainingFine += record.fineAmount;
+        }
+    }
+
+    cout << "\n=============================================\n";
+    cout << "              PAYMENT RECEIPT\n";
+    cout << "=============================================\n";
+    cout << "Member ID      : " << memberID << endl;
+    cout << "Member Name    : " << memberName << endl;
+    cout << "Payment Amount : RM " << fixed << setprecision(2) << paymentAmount << endl;
+    cout << "-------------------------------------------\n";
+
+    if (remainingFine > FINE_EPSILON) {
+        cout << "Remaining Fine : RM " << fixed << setprecision(2) << remainingFine << endl;
+        cout << "Status         : Partial payment - RM " << fixed << setprecision(2)
+            << remainingFine << " remaining" << endl;
+    }
+    else {
+        cout << "Remaining Fine : RM 0.00" << endl;
+        cout << "Status         : All fines cleared! Thank you!" << endl;
+    }
+    cout << "=============================================\n";
 
     saveBorrowRecords(borrowRecords);
     pauseScreen();
@@ -5074,3 +5339,4 @@ void reportingAndFineMenu() {
 
     } while (choice != 0);
 }
+
