@@ -1337,7 +1337,7 @@ void memberReturnBook(const string& memberID, vector<Book>& books, vector<Borrow
                     for (Book& book : books) {
                         if (book.bookID == record.bookID) {
                             book.availableCopies++;
-                                break;
+                            break;
                         }
                     }
 
@@ -2550,7 +2550,7 @@ void editProfile(const string& memberID)
 {
     cout << "\n=============================================\n";
     cout << "              EDIT MY PROFILE\n";
-    cout << "=============================================\n";
+    cout << "=============================================";
 
     for (Member& member : members)
     {
@@ -2580,7 +2580,7 @@ void editProfile(const string& memberID)
                         if (validName(member.memberName, errorMessage))
                         {
                             saveMembers();
-                            cout << "Name updated successfully!\n";
+                            cout << "\nName updated successfully!\n";
                             break;
                         }
                         else
@@ -2603,7 +2603,7 @@ void editProfile(const string& memberID)
                         if (validPhone(member.phoneNum, errorMessage))
                         {
                             saveMembers();
-                            cout << "Phone number updated successfully!\n";
+                            cout << "\nPhone number updated successfully!\n";
                             break;
                         }
                         else
@@ -2626,7 +2626,7 @@ void editProfile(const string& memberID)
                         if (validEmail(member.email, errorMessage))
                         {
                             saveMembers();
-                            cout << "Email updated successfully!\n";
+                            cout << "\nEmail updated successfully!\n";
                             break;
                         }
                         else
@@ -2636,7 +2636,7 @@ void editProfile(const string& memberID)
                     }
                 }
 
-                else if (choice == 4) {
+                else if (choice == 0) {
                     return;
                 }
 
