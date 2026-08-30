@@ -7,7 +7,6 @@ B005|Bismillah|Karimah|88888888|Horror|33|33
 B006|Jurassic World|Michael Crichton|62345678|Fiction|8|7
 B007|Harry Potter|J.K. Rowling|99999999|Fantasy|6|5
 B008|LeaderPlz|NeeNee|32135642|Science Fiction|12|12
-B010|Nice|NotNice|77889900|Fiction|3|3
 B009|How|I|00000000|History|1|1
-B011|Unknown|Hell|11111111|Non-Fiction|99999|99999
+B010|Nice|NotNice|77889900|Fiction|3|3
 B012|Smart Library Management System's Guideline|Sevanesh' Sokheng A/L Krishna|33445566|Biography|2|2
