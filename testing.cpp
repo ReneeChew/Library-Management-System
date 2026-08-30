@@ -1971,7 +1971,6 @@ void adminMenu()
             break;
         case 0:
             cout << "\nLogging out...\n";
-            pauseScreen();
             return;
         default:
             cout << "Invalid choice. Please try again." << endl;
@@ -2548,7 +2547,6 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
 
         case 0:
             cout << "\nLogging out...\n";
-            pauseScreen();
             return;
 
         default:
