@@ -2518,7 +2518,7 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
 
         case 0:
             cout << "\nLogging out...\n";
-            
+
 
         default:
             cout << "\nInvalid choice. Please enter 1-5.\n";
@@ -2884,13 +2884,15 @@ bool login(string& loggedInRole, string& loggedInMemberID)
 
     if (username.empty()) {
         cout << "\n[ERROR] Username cannot be empty! Please try again.\n\n";
-        cin.get();
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return false;
     }
 
     if (password.empty()) {
         cout << "\n[ERROR] Password cannot be empty! Please try again.\n\n";
-        cin.get();
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return false;
     }
 
@@ -2943,8 +2945,9 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     file.close();
 
     cout << "\nInvalid username or password.\n";
-    cout << "Please check your credentials again.\n\n";
-    pauseScreen();
+    cout << "Please check your credentials again.\n";
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return false;
 }
 
@@ -5339,4 +5342,3 @@ void reportingAndFineMenu() {
 
     } while (choice != 0);
 }
-
