@@ -333,20 +333,20 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     cout << "\n=============================================" << endl;
     cout << "              Available Books" << endl;
     cout << "=============================================" << endl;
-    cout << string(86, '-') << endl;
+    cout << string(120, '-') << endl;
     cout << left << setw(10) << "  Book ID" << " | "
-        << setw(35) << "Title" << " | "
-        << setw(20) << "Author" << " | "
+        << setw(50) << "Title" << " | "
+        << setw(40) << "Author" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(86, '-') << endl;
+    cout << string(120, '-') << endl;
 
     bool hasAvailableBooks = false;
     for (const Book& book : books) {
         if (book.availableCopies > 0) {
             hasAvailableBooks = true;
             cout << "   " << left << setw(7) << book.bookID << " | "
-                << setw(35) << book.bookTitle << " | "
-                << setw(20) << book.author << " | "
+                << setw(50) << book.bookTitle << " | "
+                << setw(40) << book.author << " | "
                 << right
                 << setw(5) << book.availableCopies << endl;
         }
@@ -356,7 +356,7 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
         cout << "\nNo books are currently available for borrowing.\n";
         return;
     }
-    cout << string(86, '-') << endl;
+    cout << string(120, '-') << endl;
 
     // Get and validate book ID
     string bookID;
@@ -1088,20 +1088,20 @@ void memberBorrowBook(const string& memberID, vector<Book>& books, vector<Borrow
 
     // Display available books
     cout << "Available Books: \n";
-    cout << string(84, '-') << endl;
+    cout << string(120, '-') << endl;
     cout << left << setw(10) << "  Book ID" << " | "
-        << setw(35) << "Title" << " | "
-        << setw(20) << "Author" << " | "
+        << setw(50) << "Title" << " | "
+        << setw(40) << "Author" << " | "
         << setw(10) << "Available" << endl;
-    cout << string(84, '-') << endl;
+    cout << string(120, '-') << endl;
 
     bool hasAvailableBooks = false;
     for (const Book& book : books) {
         if (book.availableCopies > 0) {
             hasAvailableBooks = true;
             cout << left << "   " << setw(7) << book.bookID << " | "
-                << setw(35) << book.bookTitle << " | "
-                << setw(20) << book.author << " | "
+                << setw(50) << book.bookTitle << " | "
+                << setw(40) << book.author << " | "
                 << right << setw(5) << book.availableCopies << endl;
         }
     }
@@ -1110,7 +1110,7 @@ void memberBorrowBook(const string& memberID, vector<Book>& books, vector<Borrow
         cout << "\nNo books are currently available.\n";
         return;
     }
-    cout << string(84, '-') << endl;
+    cout << string(120, '-') << endl;
 
     // Get book ID
     string bookID;
