@@ -7,6 +7,8 @@
 #include <sstream>
 #include <ctime>
 #include <limits>
+#include <cmath>
+#include <conio.h>
 
 using namespace std;
 
@@ -21,6 +23,7 @@ struct BorrowRecord {
     int renewCount = 0;
     double fineAmount = 0.0;
     string paymentStatus = "N/A";
+    double amountPaid = 0.0;   // NEW: tracks money already collected on this record
 };
 vector<BorrowRecord> borrowRecords;
 
@@ -117,6 +120,7 @@ bool validPhone(const string& phone, string& errorMessage);
 bool validEmail(const string& email, string& errorMessage);
 
 //login module
+string getHiddenPassword();
 void loginScreen();
 bool login(string& loggedInRole, string& loggedInMemberID);
 
@@ -433,6 +437,7 @@ void adminBorrowBook(vector<Book>& books, vector<Member>& members, vector<Borrow
     newRecord.renewCount = 0;
     newRecord.fineAmount = 0.0;
     newRecord.paymentStatus = "N/A";
+    newRecord.amountPaid = 0.0;
 
     // Display confirmation
     cout << "\n---------------------------------------------\n";
@@ -1188,6 +1193,7 @@ void memberBorrowBook(const string& memberID, vector<Book>& books, vector<Borrow
     newRecord.renewCount = 0;
     newRecord.fineAmount = 0.0;
     newRecord.paymentStatus = "N/A";
+    newRecord.amountPaid = 0.0;
 
     // Display confirmation
     cout << "\n---------------------------------------------\n";
@@ -1610,7 +1616,7 @@ void loadBorrowRecords(vector<BorrowRecord>& records) {
     if (!file.is_open()) {
         // Create empty file if not exists
         ofstream newFile(BORROW_FILE);
-        newFile << "RecordID|MemberID|BookID|BorrowDate|DueDate|ReturnDate|Status|RenewCount|FineAmount|PaymentStatus" << endl;
+        newFile << "RecordID|MemberID|BookID|BorrowDate|DueDate|ReturnDate|Status|RenewCount|FineAmount|PaymentStatus|AmountPaid" << endl;
         newFile.close();
         return;
     }
@@ -1643,14 +1649,34 @@ void loadBorrowRecords(vector<BorrowRecord>& records) {
             catch (...) {
                 record.fineAmount = 0.0;
             }
-            if (!getline(ss, record.paymentStatus)) {
+
+            string paymentStr, paidStr;
+            if (getline(ss, paymentStr, '|')) {
+                record.paymentStatus = paymentStr;
+
+                if (getline(ss, paidStr)) {
+                    try {
+                        record.amountPaid = stod(paidStr);
+                    }
+                    catch (...) {
+                        record.amountPaid = 0.0;
+                    }
+                }
+                else {
+                    // Old file format without the AmountPaid column yet
+                    record.amountPaid = 0.0;
+                }
+            }
+            else {
                 record.paymentStatus = "N/A";
+                record.amountPaid = 0.0;
             }
         }
         else {
-            // Older-format file without fine columns
+            // Older-format file without fine columns at all
             record.fineAmount = 0.0;
             record.paymentStatus = "N/A";
+            record.amountPaid = 0.0;
         }
 
         records.push_back(record);
@@ -1663,10 +1689,11 @@ void saveBorrowRecords(const vector<BorrowRecord>& records) {
 
     if (!file.is_open()) {
         cout << "Error: Unable to save borrow records.\n";
+        pauseScreen();
         return;
     }
 
-    file << "RecordID|MemberID|BookID|BorrowDate|DueDate|ReturnDate|Status|RenewCount|FineAmount|PaymentStatus" << endl;
+    file << "RecordID|MemberID|BookID|BorrowDate|DueDate|ReturnDate|Status|RenewCount|FineAmount|PaymentStatus|AmountPaid" << endl;
 
     for (const BorrowRecord& record : records) {
         file << record.recordID << "|"
@@ -1678,7 +1705,8 @@ void saveBorrowRecords(const vector<BorrowRecord>& records) {
             << record.status << "|"
             << record.renewCount << "|"
             << fixed << setprecision(2) << record.fineAmount << "|"
-            << record.paymentStatus << endl;
+            << record.paymentStatus << "|"
+            << fixed << setprecision(2) << record.amountPaid << endl;
     }
 
     file.close();
@@ -1820,7 +1848,7 @@ void updateOverdueStatus() {
                 if (applyFineRules(record, currentDate)) {
                     updated = true;
                 }
-                if (record.status != "Overdue") {
+                if (record.status != "Overdue" && record.paymentStatus != "Paid") {
                     record.status = "Overdue";
                     updated = true;
                 }
@@ -1926,6 +1954,7 @@ void adminMenu()
         cout << "=============================================\n";
 
         choice = getValidatedChoice(0, 4);
+        cin.ignore();
 
         switch (choice) {
         case 1:
@@ -1942,7 +1971,7 @@ void adminMenu()
             break;
         case 0:
             cout << "\nLogging out...\n";
-
+            pauseScreen();
             return;
         default:
             cout << "Invalid choice. Please try again." << endl;
@@ -2479,6 +2508,7 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
         cout << "=============================================\n";
 
         choice = getValidatedChoice(0, 3);
+        cin.ignore();
 
         switch (choice) {
         case 1:
@@ -2518,6 +2548,7 @@ void memberMenu(const string& memberID, vector<Book>& books, vector<BorrowRecord
 
         case 0:
             cout << "\nLogging out...\n";
+            pauseScreen();
             return;
 
         default:
@@ -2660,6 +2691,7 @@ void saveMembers() {
 
     if (!file) {
         cout << "\nError: Unable to save member data.\n";
+        pauseScreen();
         return;
     }
 
@@ -2880,7 +2912,7 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     getline(cin, username);
 
     cout << "Password: ";
-    getline(cin, password);
+    password = getHiddenPassword();
 
     if (username.empty()) {
         cout << "\n[ERROR] Username cannot be empty! Please try again.\n\n";
@@ -2901,6 +2933,7 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     if (!file)
     {
         cout << "\nError: Unable to open users.txt\n";
+        pauseScreen();
         return false;
     }
 
@@ -2950,6 +2983,38 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return false;
 }
+
+string getHiddenPassword(){
+    string password;
+    char ch;
+
+    while (true)
+    {
+        ch = _getch();
+
+        if (ch == 13) // Enter key
+        {
+            cout << endl;
+            break;
+        }
+        else if (ch == 8) // Backspace
+        {
+            if (!password.empty())
+            {
+                password.pop_back();
+                cout << "\b \b";
+            }
+        }
+        else
+        {
+            password += ch;
+            cout << "*";
+        }
+    }
+
+    return password;
+}
+
 
 //BOOK MANAGEMENT//
 void bookMenu() {
@@ -4236,13 +4301,14 @@ void loadBooksFromFile(vector<Book>& books) {
     }
 
     file.close();
-    cout << "Loaded " << bookCount << " book(s) from file." << endl;
+    //cout << "Loaded " << bookCount << " book(s) from file." << endl;
 }
 void saveBooksToFile(const vector<Book>& books) {
     ofstream file("books.txt");
 
     if (!file.is_open()) {
         cout << "Unable to save books to file!" << endl;
+        pauseScreen();
         return;
     }
 
@@ -4450,25 +4516,45 @@ double calculateFineAmount(const string& dueDate, const string& returnDate) {
     return overdueDays * FINE_RATE_PER_DAY;
 }
 
+// FIXED: applyFineRules now subtracts whatever has already been paid
+// (record.amountPaid) from the freshly-recalculated total fine, instead
+// of overwriting fineAmount with the full amount every time this runs.
+// This is what makes partial payments "stick" across repeated calls
+// from payFine(), calculateOverdueFine(), and updateOverdueStatus().
 bool applyFineRules(BorrowRecord& record, const string& asOfDate) {
     bool changed = false;
+
+    // Once a record is fully Paid, never recalculate or reopen it here.
+    if (record.paymentStatus == "Paid") {
+        return false;
+    }
+
     int overdueDays = daysBetweenDates(record.dueDate, asOfDate);
 
     if (overdueDays > 0) {
         double calculatedFine = calculateFineAmount(record.dueDate, asOfDate);
+        double owed = calculatedFine - record.amountPaid;
+        if (owed < 0.0) {
+            owed = 0.0;
+        }
 
-        if (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid") {
-            record.fineAmount = calculatedFine;
-            if (record.paymentStatus == "N/A") {
-                record.paymentStatus = "Unpaid";
-                changed = true;
-            }
-            else if (record.paymentStatus == "Unpaid") {
-                record.fineAmount = calculatedFine;
-                changed = true;
-            }
+        string oldStatus = record.paymentStatus;
+        double oldFine = record.fineAmount;
+
+        if (owed <= FINE_EPSILON) {
+            record.fineAmount = 0.0;
+            record.paymentStatus = "Paid";
+        }
+        else {
+            record.fineAmount = owed;
+            record.paymentStatus = "Unpaid";
+        }
+
+        if (record.paymentStatus != oldStatus || fabs(record.fineAmount - oldFine) > FINE_EPSILON) {
+            changed = true;
         }
     }
+
     return changed;
 }
 void calculateOverdueFine() {
@@ -4581,7 +4667,7 @@ void calculateOverdueFine() {
                     if (applyFineRules(borrowRecords[i], today)) {
                         recordUpdated = true;
                     }
-                    if (borrowRecords[i].status != "Overdue") {
+                    if (borrowRecords[i].status != "Overdue" && borrowRecords[i].paymentStatus != "Paid") {
                         borrowRecords[i].status = "Overdue";
                         recordUpdated = true;
                     }
@@ -4596,8 +4682,10 @@ void calculateOverdueFine() {
                     cout << "Days Overdue   : " << daysDifference << " days" << endl;
                     cout << "Fine Amount    : RM " << fixed << setprecision(2)
                         << borrowRecords[i].fineAmount << endl;
+                    cout << "Amount Paid    : RM " << fixed << setprecision(2)
+                        << borrowRecords[i].amountPaid << endl;
                     cout << "Payment Status : " << borrowRecords[i].paymentStatus << endl;
-                    cout << "Status         : OVERDUE" << endl;
+                    cout << "Status         : " << borrowRecords[i].status << endl;
                     cout << "-------------------------------------------" << endl;
                 }
                 // ===== NOT OVERDUE =====
@@ -4621,6 +4709,7 @@ void calculateOverdueFine() {
                         if (borrowRecords[i].paymentStatus != "Paid") {
                             borrowRecords[i].fineAmount = 0.0;
                             borrowRecords[i].paymentStatus = "N/A";
+                            borrowRecords[i].amountPaid = 0.0;
                         }
                         recordUpdated = true;
                     }
@@ -4728,11 +4817,13 @@ void payFine() {
         return;
     }
 
+    // Refresh fines: safe to call repeatedly now that applyFineRules()
+    // subtracts amountPaid instead of resetting fineAmount to the full total.
     string today = getCurrentDate();
     for (auto& record : borrowRecords) {
         if (record.memberID == memberID &&
             record.status != "Returned" &&
-            (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid")) {
+            record.paymentStatus != "Paid") {
             applyFineRules(record, today);
         }
     }
@@ -4819,6 +4910,7 @@ void payFine() {
         return;
     }
 
+    // FIXED: credit amountPaid so the reduction survives future recalculations.
     double remaining = paymentAmount;
 
     for (size_t i = 0; i < borrowRecords.size() && remaining > FINE_EPSILON; i++) {
@@ -4829,10 +4921,13 @@ void payFine() {
             double currentFine = borrowRecords[i].fineAmount;
 
             if (remaining + FINE_EPSILON >= currentFine) {
-                remaining -= currentFine;
+                borrowRecords[i].amountPaid += currentFine;
+                borrowRecords[i].fineAmount = 0.0;
                 borrowRecords[i].paymentStatus = "Paid";
+                remaining -= currentFine;
             }
             else {
+                borrowRecords[i].amountPaid += remaining;
                 borrowRecords[i].fineAmount = currentFine - remaining;
                 remaining = 0.0;
             }
@@ -4910,11 +5005,13 @@ void payFine(const string& memberID) {
         return;
     }
 
+    // Refresh fines: safe to call repeatedly now that applyFineRules()
+    // subtracts amountPaid instead of resetting fineAmount to the full total.
     string today = getCurrentDate();
     for (auto& record : borrowRecords) {
         if (record.memberID == memberID &&
             record.status != "Returned" &&
-            (record.paymentStatus == "N/A" || record.paymentStatus == "Unpaid")) {
+            record.paymentStatus != "Paid") {
             applyFineRules(record, today);
         }
     }
@@ -5000,6 +5097,7 @@ void payFine(const string& memberID) {
         return;
     }
 
+    // FIXED: credit amountPaid so the reduction survives future recalculations.
     double remaining = paymentAmount;
 
     for (size_t i = 0; i < borrowRecords.size() && remaining > FINE_EPSILON; i++) {
@@ -5010,10 +5108,13 @@ void payFine(const string& memberID) {
             double currentFine = borrowRecords[i].fineAmount;
 
             if (remaining + FINE_EPSILON >= currentFine) {
-                remaining -= currentFine;
+                borrowRecords[i].amountPaid += currentFine;
+                borrowRecords[i].fineAmount = 0.0;
                 borrowRecords[i].paymentStatus = "Paid";
+                remaining -= currentFine;
             }
             else {
+                borrowRecords[i].amountPaid += remaining;
                 borrowRecords[i].fineAmount = currentFine - remaining;
                 remaining = 0.0;
             }
@@ -5267,11 +5368,13 @@ void displayLibraryStatistics() {
             returnedItems++;
         }
 
+        // Total collected across ALL records is now amountPaid (this
+        // correctly includes money collected via partial payments too),
+        // and outstanding is whatever fineAmount still remains unpaid.
+        totalFineCollected += record.amountPaid;
+
         if (record.paymentStatus == "Unpaid" && record.fineAmount > FINE_EPSILON) {
             totalFineOutstanding += record.fineAmount;
-        }
-        else if (record.paymentStatus == "Paid" && record.fineAmount > FINE_EPSILON) {
-            totalFineCollected += record.fineAmount;
         }
     }
 
@@ -5288,9 +5391,6 @@ void displayLibraryStatistics() {
     cout << "Outstanding Fine      : RM " << fixed << setprecision(2) << totalFineOutstanding << endl;
     cout << "Total Fine Amount     : RM " << fixed << setprecision(2)
         << (totalFineCollected + totalFineOutstanding) << endl;
-    cout << "\nNote: amounts already collected via a PARTIAL payment" << endl;
-    cout << "are not tracked separately; only the amount still owed" << endl;
-    cout << "is shown for a fine that has been partially paid." << endl;
 
     cout << "\n===========================================" << endl;
     cout << "             END OF STATISTICS" << endl;
