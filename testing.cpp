@@ -573,6 +573,7 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
             // Check if overdue and show the fine that will apply
             if (daysLate > 0) {
                 cout << "\n*** BOOK IS OVERDUE (" << daysLate << " day(s)) ***\n";
+
                 if (record.paymentStatus == "Paid") {
                     cout << "Fine Amount : RM " << fixed << setprecision(2)
                         << record.fineAmount << " (already paid)\n";
@@ -586,7 +587,26 @@ void adminReturnBook(vector<Book>& books, vector<Member>& members, vector<Borrow
             else {
                 cout << "\nBook returned on time.\n";
             }
+
             cout << "---------------------------------------------\n";
+
+            // Cannot return an overdue book if the fine has not been paid
+            if (daysLate > 0 &&
+                record.paymentStatus != "Paid" &&
+                preview.fineAmount > FINE_EPSILON) {
+
+                cout << "\nReturn cannot be processed.\n";
+                cout << "This book is overdue and the fine has not been paid.\n";
+                cout << "Please settle the fine via Reporting & Fine Management first.\n";
+                cout << "Fine Due : RM "
+                    << fixed << setprecision(2)
+                    << preview.fineAmount << endl;
+                cout << "---------------------------------------------\n";
+
+                cout << "\nPlease press \"Enter\" key to Continue.....";
+                cin.get();
+                return;
+            }
 
             string confirm;
 
@@ -1329,6 +1349,22 @@ void memberReturnBook(const string& memberID, vector<Book>& books, vector<Borrow
                 cout << "\nBook returned on time. Thank you!\n";
             }
             cout << "---------------------------------------------\n";
+
+            // Cannot return an overdue book if the fine has not been paid
+            if (daysLate > 0 &&
+                record.paymentStatus != "Paid" &&
+                preview.fineAmount > FINE_EPSILON) {
+
+                cout << "\nReturn cannot be processed.\n";
+                cout << "Your book is overdue and the fine has not been paid.\n";
+                cout << "Please settle the fine via Reporting & Fine Management first.\n";
+                cout << "Fine Due : RM "
+                    << fixed << setprecision(2)
+                    << preview.fineAmount << endl;
+                cout << "---------------------------------------------\n";
+
+                return;
+            }
 
             string confirm;
 
@@ -2982,7 +3018,7 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     return false;
 }
 
-string getHiddenPassword(){
+string getHiddenPassword() {
     string password;
     char ch;
 
