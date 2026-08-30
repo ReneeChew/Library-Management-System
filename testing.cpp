@@ -707,6 +707,7 @@ void adminRenewBook(vector<Book>& books, vector<Member>& members, vector<BorrowR
             // Check renewal limit
             if (record.renewCount >= MAX_RENEW_COUNT) {
                 cout << "\nMaximum renewals (" << MAX_RENEW_COUNT << ") reached.\n";
+                pauseScreen();
                 return;
             }
 
@@ -1496,24 +1497,24 @@ void viewMyBorrowHistory(const string& memberID, const vector<BorrowRecord>& rec
 
     cout << "Total borrows: " << myRecords.size() << "\n";
 
-    cout << string(135, '-') << endl;
+    cout << string(150, '-') << endl;
     cout << left
         << setw(10) << " Record ID" << " | "
         << setw(10) << "  Book ID" << " | "
-        << setw(35) << "Book Title" << " | "
+        << setw(50) << "Book Title" << " | "
         << setw(12) << "Borrow Date" << " | "
         << setw(12) << "Due Date" << " | "
         << setw(12) << "Return Date" << " | "
         << setw(12) << "Status" << " | "
         << setw(10) << "Renewals" << endl;
-    cout << string(135, '-') << endl;
+    cout << string(150, '-') << endl;
 
     for (int i = 0; i < myRecords.size(); i++) {
         cout << left;
 
         cout << "   " << setw(7) << myRecords[i].recordID << " | ";
         cout << "   " << setw(7) << myRecords[i].bookID << " | ";
-        cout << setw(35) << getBookTitle(myRecords[i].bookID, books) << " | ";
+        cout << setw(50) << getBookTitle(myRecords[i].bookID, books) << " | ";
         cout << setw(12) << myRecords[i].borrowDate << " | ";
         cout << setw(12) << myRecords[i].dueDate << " | ";
         cout << setw(12) << (myRecords[i].returnDate.empty() ? "-" : myRecords[i].returnDate) << " | ";
@@ -1521,7 +1522,7 @@ void viewMyBorrowHistory(const string& memberID, const vector<BorrowRecord>& rec
 
         cout << right << setw(5) << myRecords[i].renewCount << endl;
     }
-    cout << string(135, '-') << endl;
+    cout << string(150, '-') << endl;
 }
 void viewMyBorrowedBooks(const string& memberID, const vector<BorrowRecord>& records, const vector<Book>& books) {
     clearScreen();
@@ -1545,30 +1546,30 @@ void viewMyBorrowedBooks(const string& memberID, const vector<BorrowRecord>& rec
 
     cout << "Total borrowed: " << myBooks.size() << "\n";
 
-    cout << string(120, '-') << endl;
+    cout << string(135, '-') << endl;
     cout << left
         << setw(10) << " Record ID" << " | "
         << setw(10) << "  Book ID" << " | "
-        << setw(35) << "Book Title" << " | "
+        << setw(50) << "Book Title" << " | "
         << setw(12) << "Borrow Date" << " | "
         << setw(12) << "Due Date" << " | "
         << setw(12) << "Status" << " | "
         << setw(10) << "Renewals" << endl;
-    cout << string(120, '-') << endl;
+    cout << string(135, '-') << endl;
 
     for (int i = 0; i < myBooks.size(); i++) {
         cout << left;
 
         cout << "   " << setw(7) << myBooks[i].recordID << " | ";
         cout << "   " << setw(7) << myBooks[i].bookID << " | ";
-        cout << setw(35) << getBookTitle(myBooks[i].bookID, books) << " | ";
+        cout << setw(50) << getBookTitle(myBooks[i].bookID, books) << " | ";
         cout << setw(12) << myBooks[i].borrowDate << " | ";
         cout << setw(12) << myBooks[i].dueDate << " | ";
         cout << setw(12) << myBooks[i].status << " | ";
 
         cout << right << setw(5) << myBooks[i].renewCount << endl;
     }
-    cout << string(120, '-') << endl;
+    cout << string(135, '-') << endl;
 }
 void displayBorrowRecordTable(const vector<BorrowRecord>& records, const vector<Book>& books) {
     if (records.empty()) {
