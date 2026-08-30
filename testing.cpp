@@ -23,7 +23,7 @@ struct BorrowRecord {
     int renewCount = 0;
     double fineAmount = 0.0;
     string paymentStatus = "N/A";
-    double amountPaid = 0.0;   // NEW: tracks money already collected on this record
+    double amountPaid = 0.0;
 };
 vector<BorrowRecord> borrowRecords;
 
@@ -1658,7 +1658,7 @@ void loadBorrowRecords(vector<BorrowRecord>& records) {
     }
 
     string line;
-    getline(file, line); // Skip header
+    getline(file, line);
 
     while (getline(file, line)) {
         if (line.empty()) continue;
@@ -1878,9 +1878,6 @@ void updateOverdueStatus() {
     for (BorrowRecord& record : records) {
         if (record.status == "Borrowed" || record.status == "Renewed") {
             if (daysBetweenDates(record.dueDate, currentDate) > 0) {
-                // Status AND fine are updated together so a record
-                // is never left "Overdue" with fineAmount still
-                // sitting at 0.00 / N/A.
                 if (applyFineRules(record, currentDate)) {
                     updated = true;
                 }
@@ -2773,6 +2770,7 @@ void loadMembers() {
     //cout << "Loaded " << members.size() << " member(s)." << endl;
 }
 
+//Helper Functions(Member Management)
 string generateMemberID() {
     int highestID = 0;
     for (const Member& member : members)
@@ -2813,7 +2811,6 @@ string generateMemberID() {
     }
     return memberID;
 }
-
 bool validName(const string& name, string& errorMessage) {
     if (name.empty() || isWhitespaceOnly(name)) {
         errorMessage = "Invalid input. Name cannot be empty.";
@@ -2829,7 +2826,6 @@ bool validName(const string& name, string& errorMessage) {
 
     return true;
 }
-
 bool validPhone(const string& phone, string& errorMessage) {
     // Check if empty
     if (phone.empty()) {
@@ -2852,7 +2848,6 @@ bool validPhone(const string& phone, string& errorMessage) {
     }
     return true;
 }
-
 bool validEmail(const string& email, string& errorMessage) {
     // Check if empty
     if (email.empty() || isWhitespaceOnly(email)) {
@@ -3017,7 +3012,6 @@ bool login(string& loggedInRole, string& loggedInMemberID)
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return false;
 }
-
 string getHiddenPassword() {
     string password;
     char ch;
@@ -3048,7 +3042,6 @@ string getHiddenPassword() {
 
     return password;
 }
-
 
 //BOOK MANAGEMENT//
 void bookMenu() {
@@ -4463,7 +4456,6 @@ bool isWhitespaceOnly(const string& str) {
 }
 
 //REPORTING & FINE MANAGEMENT//
-//Admin
 void adminReportingAndFineMenu() {
     int choice;
 
@@ -4550,11 +4542,6 @@ double calculateFineAmount(const string& dueDate, const string& returnDate) {
     return overdueDays * FINE_RATE_PER_DAY;
 }
 
-// FIXED: applyFineRules now subtracts whatever has already been paid
-// (record.amountPaid) from the freshly-recalculated total fine, instead
-// of overwriting fineAmount with the full amount every time this runs.
-// This is what makes partial payments "stick" across repeated calls
-// from payFine(), calculateOverdueFine(), and updateOverdueStatus().
 bool applyFineRules(BorrowRecord& record, const string& asOfDate) {
     bool changed = false;
 
@@ -4591,6 +4578,7 @@ bool applyFineRules(BorrowRecord& record, const string& asOfDate) {
 
     return changed;
 }
+
 void calculateOverdueFine() {
     loadBorrowRecords(borrowRecords);
     loadMembers();
@@ -4851,8 +4839,6 @@ void payFine() {
         return;
     }
 
-    // Refresh fines: safe to call repeatedly now that applyFineRules()
-    // subtracts amountPaid instead of resetting fineAmount to the full total.
     string today = getCurrentDate();
     for (auto& record : borrowRecords) {
         if (record.memberID == memberID &&
@@ -4944,7 +4930,6 @@ void payFine() {
         return;
     }
 
-    // FIXED: credit amountPaid so the reduction survives future recalculations.
     double remaining = paymentAmount;
 
     for (size_t i = 0; i < borrowRecords.size() && remaining > FINE_EPSILON; i++) {
@@ -5039,8 +5024,6 @@ void payFine(const string& memberID) {
         return;
     }
 
-    // Refresh fines: safe to call repeatedly now that applyFineRules()
-    // subtracts amountPaid instead of resetting fineAmount to the full total.
     string today = getCurrentDate();
     for (auto& record : borrowRecords) {
         if (record.memberID == memberID &&
@@ -5131,7 +5114,6 @@ void payFine(const string& memberID) {
         return;
     }
 
-    // FIXED: credit amountPaid so the reduction survives future recalculations.
     double remaining = paymentAmount;
 
     for (size_t i = 0; i < borrowRecords.size() && remaining > FINE_EPSILON; i++) {
