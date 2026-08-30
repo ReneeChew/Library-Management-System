@@ -1336,8 +1336,8 @@ void memberReturnBook(const string& memberID, vector<Book>& books, vector<Borrow
 
                     for (Book& book : books) {
                         if (book.bookID == record.bookID) {
-                            book.availableCopies++;memberRenewBook
-                            break;
+                            book.availableCopies++;
+                                break;
                         }
                     }
 
